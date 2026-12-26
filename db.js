@@ -25,5 +25,12 @@ const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_f
       td.textContent = v;
     });
     return tr;
-  }));
+  }));   const late = data.length && [...body.rows].filter(r => r.textContent.includes('verdue')).length;
+  const walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const n = walk.currentNode;
+    n.nodeValue = n.nodeValue
+      .replace(/\d+ cases · \d+ overdue/, `${data.length} cases · ${late} overdue`)
+      .replace(/Showing \d+ of \d+ cases/, `Showing ${data.length} of ${data.length} cases`);
+  }
 })();
