@@ -17,8 +17,10 @@ const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_f
       : c.followup_due && c.followup_due < today ? 'Follow-up overdue'
       : next && next[1] === today ? 'Due today' : 'On track';
     const tr = document.createElement('tr');
-    tr.className = 'hover:bg-surface-subtle cursor-pointer';
-    tr.onclick = () => location.href = 'sae_case.html';
+    if (c.case_id === 'SAE-2026-0142') {
+      tr.className = 'hover:bg-surface-subtle cursor-pointer';
+      tr.onclick = () => location.href = 'sae_case.html';
+    }
     [c.case_id, c.site, c.drug, day(c.awareness_at), next ? `${next[0]} ${day(next[1])}` : 'none', status].forEach(v => {
       const td = tr.insertCell();
       td.className = 'px-3 py-gutter-md whitespace-nowrap' + (v.includes('verdue') ? ' text-overdue' : '');
@@ -33,4 +35,18 @@ const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_f
       .replace(/\d+ cases · \d+ overdue/, `${data.length} cases · ${late} overdue`)
       .replace(/Showing \d+ of \d+ cases/, `Showing ${data.length} of ${data.length} cases`);
   }
+
+  const [site, serious, stat] = document.querySelectorAll('main select');
+  serious.previousElementSibling?.remove(); serious.remove();
+  const all = [...body.rows];
+  const filter = () => {
+    const shown = all.filter(r => (!site.value || r.cells[1].textContent === site.value) && (!stat.value || r.cells[5].textContent === stat.value));
+    body.replaceChildren(...shown);
+    const w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue.replace(/Showing \d+ of \d+ cases/, `Showing ${shown.length} of ${all.length} cases`);
+  };
+  [[site, 1, 'All sites'], [stat, 5, 'All statuses']].forEach(([s, i, label]) => {
+    s.replaceChildren(new Option(label, ''), ...[...new Set(all.map(r => r.cells[i].textContent))].sort().map(v => new Option(v, v)));
+    s.onchange = filter;
+  });
 })();

@@ -396,4 +396,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
 
+<script>
+document.querySelectorAll('main button').forEach(b=>b.addEventListener('click',e=>{
+  e.preventDefault();
+  let p=document.getElementById('demo-note');
+  if(!p){p=document.createElement('p');p.id='demo-note';p.setAttribute('role','status');p.style.cssText='margin-top:12px;font-weight:600';b.parentElement.after(p);}
+  p.textContent='Demo only: nothing has been saved. Saving needs login, which is not built yet.';
+}));
+</script>
 </body></html>
