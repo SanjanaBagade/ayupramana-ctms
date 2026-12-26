@@ -1,0 +1,505 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports — AyuPramana CTMS · PV</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2A3D',
+        'on-navy': '#FFFFFF',
+        'navy-muted': '#B0C9E2',
+        'navy-highlight': '#1C3D54',
+        'canvas-bg': '#E8EEF4',
+        'on-canvas': '#0F2A3D',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F2A3D',
+        'on-surface-muted': '#526273',
+        'surface-subtle': '#F4F7FA',
+        'on-surface-subtle': '#3E4C59',
+        'outline': '#CBD5E1',
+        'outline-variant': '#DCE4EC',
+        'overdue': '#C0392B',
+        'on-overdue': '#FFFFFF',
+        'overdue-container': '#FDECEC',
+        'on-overdue-container': '#922B21',
+        'amber-alert': '#D97706',
+        'on-amber-alert': '#2A2A2A',
+        'amber-container': '#FEF3C7',
+        'on-amber-container': '#92400E',
+        'completed': '#1E8449',
+        'on-completed': '#FFFFFF',
+        'completed-container': '#E8F6EF',
+        'on-completed-container': '#145A32',
+        'pending': '#526273',
+        'on-pending': '#FFFFFF',
+        'pending-container': '#EDF1F7',
+        'on-pending-container': '#3E4C59',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'sidebar': '240px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'value': ['"Inter"', 'sans-serif'],
+        'subtitle': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'value-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'subtitle-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-nav': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+  <style>
+    @media (max-width: 767px) {
+      table { min-width: 680px; }
+    }
+    [data-component-type="card"], .pop, main .bg-surface.shadow-sm {
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    @media (hover: hover) {
+      [data-component-type="card"]:hover, .pop:hover, main .bg-surface.shadow-sm:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 30px rgba(15, 42, 61, 0.16);
+        position: relative;
+        z-index: 2;
+      }
+      main button, main a.rounded { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+      main button:hover, main a.rounded:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 42, 61, 0.18); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+      main *:hover { transform: none !important; }
+    }
+    body { -webkit-font-smoothing: antialiased; }
+    main { padding-bottom: 80px; }
+  </style>
+</head>
+<body class="bg-canvas-bg text-on-surface font-body antialiased">
+  <!-- Mobile top bar (below tablet width only) -->
+  <div class="md:hidden bg-navy text-on-navy px-gutter-md pt-gutter-md pb-gutter-sm">
+    <div style="display:flex;align-items:center;gap:10px"><img src="logo.svg" alt="" width="36" height="36" style="width:36px;height:36px;flex:none"><div><div class="font-title text-title-md text-on-navy tracking-tight">AyuPramana</div>
+    <div class="font-label text-label-sm text-navy-muted">CTMS · PV</div></div></div>
+    <nav aria-label="Main menu" class="mt-gutter-sm -mx-gutter-md px-gutter-md overflow-x-auto">
+      <ul class="flex gap-gutter-xs w-max">
+        <li><a href="about.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">About this project</a></li>
+        <li><a href="dashboard.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Dashboard</a></li>
+        <li><a href="trials.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Trials</a></li>
+        <li><a href="participants.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Participants</a></li>
+        <li><a href="safety.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Safety</a></li>
+        <li><a href="ethics.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Ethics</a></li>
+        <li><a href="reports.html" aria-current="page" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-navy-highlight text-on-navy font-label text-label-nav whitespace-nowrap">Reports</a></li>
+        <li><a href="access_roles.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Access &amp; Roles</a></li>
+        <li><a href="audit_trail.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Audit Trail</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (240px, #0F2A3D) -->
+    <aside class="w-sidebar shrink-0 bg-navy text-on-navy min-h-[1024px] hidden md:flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Logo Block -->
+        <div class="px-gutter-sm pt-gutter-xs">
+          <div style="display:flex;align-items:center;gap:10px"><img src="logo.svg" alt="" width="36" height="36" style="width:36px;height:36px;flex:none"><div><div class="font-title text-title-md text-on-navy tracking-tight" data-design-text-token="title-md">AyuPramana</div>
+          <div class="font-label text-label-sm text-navy-muted mt-gutter-xs" data-design-text-token="label-sm">CTMS · PV</div></div></div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main menu">
+          <ul class="flex flex-col gap-gutter-xs" data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive">
+            <li>
+              <a href="about.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">info</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">About this project</span>
+              </a>
+            </li>
+            <li>
+              <a href="dashboard.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a href="trials.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">science</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Trials</span>
+              </a>
+            </li>
+            <li>
+              <a href="participants.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Participants</span>
+              </a>
+            </li>
+            <li>
+              <a href="safety.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">health_and_safety</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Safety</span>
+              </a>
+            </li>
+            <li>
+              <a href="ethics.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">gavel</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Ethics</span>
+              </a>
+            </li>
+            <li>
+              <a href="reports.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-navy-highlight text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">assessment</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Reports</span>
+              </a>
+            </li>
+            <li>
+              <a href="access_roles.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Access &amp; Roles</span>
+              </a>
+            </li>
+            <li>
+              <a href="audit_trail.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Audit Trail</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Bottom Unit Block -->
+      <div class="px-gutter-sm pt-gutter-lg border-t border-navy-highlight">
+        <div class="font-label text-label-nav text-on-navy" data-design-text-token="label-nav">Fictional data</div>
+        <div class="font-label text-label-sm text-navy-muted mt-gutter-xs" data-design-text-token="label-sm">Built by Sanjana</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area (#E8EEF4) -->
+    <main class="flex-1 bg-canvas-bg p-gutter-xl">
+      <div class="max-w-6xl mx-auto flex flex-col gap-gutter-lg">
+        <!-- Demonstration site notice -->
+        <div class="bg-surface rounded p-gutter-md shadow-sm flex items-start gap-gutter-sm" role="note">
+          <span class="material-symbols-outlined text-title-md text-on-surface-muted shrink-0" aria-hidden="true">info</span>
+          <p class="font-body text-body-md text-on-surface-muted">Demonstration site. Every trial, participant and safety case shown here is fictional. Built by Sanjana.</p>
+        </div>
+
+
+        <!-- Page Header -->
+        <header class="flex flex-wrap items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-navy" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg">Reports</h1>
+            <p class="font-subtitle text-subtitle-sm text-on-surface-muted" data-design-text-token="subtitle-sm">
+              Regulatory SAE submissions (24-hour, 14-day, 30-day EC) · CDSCO SUGAM
+            </p>
+          </div>
+        </header>
+
+        <!-- Summary Stat Strip -->
+        <section aria-label="Submission summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+          <div class="bg-surface text-on-surface rounded p-gutter-lg shadow-sm flex flex-col gap-gutter-xs" data-component-id="card-kpi" data-component-type="card" data-component-variant="kpi">
+            <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">ON TIME</span>
+            <span class="font-headline text-headline-lg text-completed tabular-nums" data-design-text-token="headline-lg">3</span>
+          </div>
+          <div class="bg-surface text-on-surface rounded p-gutter-lg shadow-sm flex flex-col gap-gutter-xs" data-component-id="card-kpi" data-component-type="card" data-component-variant="kpi">
+            <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">DUE</span>
+            <span class="font-headline text-headline-lg text-amber-alert tabular-nums" data-design-text-token="headline-lg">3</span>
+          </div>
+          <div class="bg-surface text-on-surface rounded p-gutter-lg shadow-sm flex flex-col gap-gutter-xs" data-component-id="card-kpi" data-component-type="card" data-component-variant="kpi">
+            <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">OVERDUE</span>
+            <span class="font-headline text-headline-lg text-overdue tabular-nums" data-design-text-token="headline-lg">2</span>
+          </div>
+          <div class="bg-surface text-on-surface rounded p-gutter-lg shadow-sm flex flex-col gap-gutter-xs" data-component-id="card-kpi" data-component-variant="kpi" data-component-type="card">
+            <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">PENDING</span>
+            <span class="font-headline text-headline-lg text-pending tabular-nums" data-design-text-token="headline-lg">1</span>
+          </div>
+        </section>
+
+        <!-- Reports Table Card -->
+        <section aria-label="Regulatory reports table" class="bg-surface text-on-surface rounded shadow-sm overflow-hidden" data-component-id="table-standard" data-component-type="table" data-component-variant="standard">
+          <div class="overflow-x-auto"><table class="w-full table-fixed text-left border-collapse">
+            <colgroup>
+              <col style="width: 24%;">
+              <col style="width: 18%;">
+              <col style="width: 20%;">
+              <col style="width: 20%;">
+              <col style="width: 18%;">
+            </colgroup>
+            <thead>
+              <tr class="border-b border-outline-variant bg-surface-subtle">
+                <th scope="col" class="pl-gutter-lg pr-3 py-gutter-md font-label text-label-sm uppercase text-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="label-sm">Case ID</span>
+                </th>
+                <th scope="col" class="px-3 py-gutter-md font-label text-label-sm uppercase text-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="label-sm">Report type</span>
+                </th>
+                <th scope="col" class="px-3 py-gutter-md font-label text-label-sm uppercase text-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="label-sm">Due date</span>
+                </th>
+                <th scope="col" class="px-3 py-gutter-md font-label text-label-sm uppercase text-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="label-sm">Submitted date</span>
+                </th>
+                <th scope="col" class="pl-3 pr-gutter-lg py-gutter-md font-label text-label-sm uppercase text-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="label-sm">Status</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant">
+              <!-- Row 1: SAE-2026-0142 | 24-hour | On time -->
+              <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                <td class="pl-gutter-lg pr-3 py-gutter-md font-value text-value-md text-navy tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="value-md">SAE-2026-0142</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap">
+                  <span data-design-text-token="body-md">24-hour</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="body-md">22 Dec 2026</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="body-md">23 Dec 2026</span>
+                </td>
+                <td class="pl-3 pr-gutter-lg py-gutter-md whitespace-nowrap">
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-overdue-container text-on-overdue-container" data-component-id="badge-overdue-chip" data-component-type="badge" data-component-variant="error" role="status">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Overdue</span>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Row 2: SAE-2026-0141 | 24-hour | On time -->
+              <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                <td class="pl-gutter-lg pr-3 py-gutter-md font-value text-value-md text-navy tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="value-md">SAE-2026-0141</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap">
+                  <span data-design-text-token="body-md">24-hour</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="body-md">20 Dec 2026</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="body-md">20 Dec 2026</span>
+                </td>
+                <td class="pl-3 pr-gutter-lg py-gutter-md whitespace-nowrap">
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-completed-container text-on-completed-container" data-component-id="badge-success-chip" data-component-type="badge" data-component-variant="success" role="status">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">On time</span>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Row 3: SAE-2026-0139 | 24-hour | On time -->
+              <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                <td class="pl-gutter-lg pr-3 py-gutter-md font-value text-value-md text-navy tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="value-md">SAE-2026-0139</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap">
+                  <span data-design-text-token="body-md">24-hour</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="body-md">17 Dec 2026</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="body-md">17 Dec 2026</span>
+                </td>
+                <td class="pl-3 pr-gutter-lg py-gutter-md whitespace-nowrap">
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-completed-container text-on-completed-container" data-component-id="badge-success-chip" data-component-type="badge" data-component-variant="success" role="status">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">On time</span>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Row 4: SAE-2026-0138 | 24-hour | Overdue -->
+              <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                <td class="pl-gutter-lg pr-3 py-gutter-md font-value text-value-md text-navy tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="value-md">SAE-2026-0138</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap">
+                  <span data-design-text-token="body-md">24-hour</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-overdue tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="body-md">15 Dec 2026</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="body-md"></span>
+                </td>
+                <td class="pl-3 pr-gutter-lg py-gutter-md whitespace-nowrap">
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-overdue-container text-on-overdue-container" data-component-id="badge-overdue-chip" data-component-type="badge" data-component-variant="error" role="status">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Overdue</span>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Row 5: SAE-2026-0136 | 24-hour | On time -->
+              <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                <td class="pl-gutter-lg pr-3 py-gutter-md font-value text-value-md text-navy tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="value-md">SAE-2026-0136</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap">
+                  <span data-design-text-token="body-md">24-hour</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="body-md">12 Dec 2026</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="body-md">12 Dec 2026</span>
+                </td>
+                <td class="pl-3 pr-gutter-lg py-gutter-md whitespace-nowrap">
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-completed-container text-on-completed-container" data-component-id="badge-success-chip" data-component-type="badge" data-component-variant="success" role="status">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">On time</span>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Row 6: SAE-2026-0142 | 14-day | Due -->
+              <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                <td class="pl-gutter-lg pr-3 py-gutter-md font-value text-value-md text-navy tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="value-md">SAE-2026-0142</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap">
+                  <span data-design-text-token="body-md">14-day</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="body-md">4 Jan 2027</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="body-md"></span>
+                </td>
+                <td class="pl-3 pr-gutter-lg py-gutter-md whitespace-nowrap">
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-amber-container text-on-amber-container" data-component-id="badge-warning-chip" data-component-type="badge" data-component-variant="warning" role="status">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Due</span>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Row 7: SAE-2026-0139 | 14-day | Due -->
+              <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                <td class="pl-gutter-lg pr-3 py-gutter-md font-value text-value-md text-navy tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="value-md">SAE-2026-0139</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap">
+                  <span data-design-text-token="body-md">14-day</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="body-md">30 Dec 2026</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="body-md"></span>
+                </td>
+                <td class="pl-3 pr-gutter-lg py-gutter-md whitespace-nowrap">
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-amber-container text-on-amber-container" data-component-id="badge-warning-chip" data-component-type="badge" data-component-variant="warning" role="status">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Due</span>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Row 8: SAE-2026-0136 | 14-day | Due -->
+              <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                <td class="pl-gutter-lg pr-3 py-gutter-md font-value text-value-md text-navy tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="value-md">SAE-2026-0136</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap">
+                  <span data-design-text-token="body-md">14-day</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="body-md">25 Dec 2026</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="body-md"></span>
+                </td>
+                <td class="pl-3 pr-gutter-lg py-gutter-md whitespace-nowrap">
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-amber-container text-on-amber-container" data-component-id="badge-warning-chip" data-component-type="badge" data-component-variant="warning" role="status">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Due</span>
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Row 9: SAE-2026-0142 | 30-day EC | Pending -->
+              <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                <td class="pl-gutter-lg pr-3 py-gutter-md font-value text-value-md text-navy tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="value-md">SAE-2026-0142</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap">
+                  <span data-design-text-token="body-md">30-day EC</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap">
+                  <span data-design-text-token="body-md">20 Jan 2027</span>
+                </td>
+                <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap">
+                  <span data-design-text-token="body-md"></span>
+                </td>
+                <td class="pl-3 pr-gutter-lg py-gutter-md whitespace-nowrap">
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-pending-container text-on-pending-container" data-component-id="badge-pending-chip" data-component-type="badge" data-component-variant="status" role="status">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Pending</span>
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr class="border-t border-outline-variant">
+                <td colspan="5" class="px-gutter-lg py-3 text-right font-label text-label-sm text-on-surface-muted tabular-nums">
+                  <span data-design-text-token="label-sm">Showing 9 of 9 reports</span>
+                </td>
+              </tr>
+            </tfoot>
+          </table></div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

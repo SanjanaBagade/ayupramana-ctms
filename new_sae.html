@@ -1,0 +1,399 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New SAE report — AyuPramana CTMS · PV</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2A3D',
+        'on-navy': '#FFFFFF',
+        'navy-muted': '#B0C9E2',
+        'navy-highlight': '#1C3D54',
+        'canvas-bg': '#E8EEF4',
+        'on-canvas': '#0F2A3D',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F2A3D',
+        'on-surface-muted': '#526273',
+        'surface-subtle': '#F4F7FA',
+        'on-surface-subtle': '#3E4C59',
+        'outline': '#CBD5E1',
+        'outline-variant': '#DCE4EC',
+        'overdue': '#C0392B',
+        'on-overdue': '#FFFFFF',
+        'overdue-container': '#FDECEC',
+        'on-overdue-container': '#922B21',
+        'amber-alert': '#D97706',
+        'on-amber-alert': '#2A2A2A',
+        'amber-container': '#FEF3C7',
+        'on-amber-container': '#92400E',
+        'completed': '#1E8449',
+        'on-completed': '#FFFFFF',
+        'completed-container': '#E8F6EF',
+        'on-completed-container': '#145A32',
+        'pending': '#526273',
+        'on-pending': '#FFFFFF',
+        'pending-container': '#EDF1F7',
+        'on-pending-container': '#3E4C59',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'sidebar': '240px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'value': ['"Inter"', 'sans-serif'],
+        'subtitle': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'value-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'subtitle-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-nav': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+  <style>
+    @media (max-width: 767px) {
+      table { min-width: 680px; }
+    }
+    [data-component-type="card"], .pop, main .bg-surface.shadow-sm {
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    @media (hover: hover) {
+      [data-component-type="card"]:hover, .pop:hover, main .bg-surface.shadow-sm:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 30px rgba(15, 42, 61, 0.16);
+        position: relative;
+        z-index: 2;
+      }
+      main button, main a.rounded { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+      main button:hover, main a.rounded:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 42, 61, 0.18); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+      main *:hover { transform: none !important; }
+    }
+    body { -webkit-font-smoothing: antialiased; }
+    main { padding-bottom: 80px; }
+  </style>
+</head>
+<body class="bg-canvas-bg text-on-surface font-body antialiased">
+  <!-- Mobile top bar (below tablet width only) -->
+  <div class="md:hidden bg-navy text-on-navy px-gutter-md pt-gutter-md pb-gutter-sm">
+    <div style="display:flex;align-items:center;gap:10px"><img src="logo.svg" alt="" width="36" height="36" style="width:36px;height:36px;flex:none"><div><div class="font-title text-title-md text-on-navy tracking-tight">AyuPramana</div>
+    <div class="font-label text-label-sm text-navy-muted">CTMS · PV</div></div></div>
+    <nav aria-label="Main menu" class="mt-gutter-sm -mx-gutter-md px-gutter-md overflow-x-auto">
+      <ul class="flex gap-gutter-xs w-max">
+        <li><a href="about.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">About this project</a></li>
+        <li><a href="dashboard.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Dashboard</a></li>
+        <li><a href="trials.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Trials</a></li>
+        <li><a href="participants.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Participants</a></li>
+        <li><a href="safety.html" aria-current="page" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-navy-highlight text-on-navy font-label text-label-nav whitespace-nowrap">Safety</a></li>
+        <li><a href="ethics.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Ethics</a></li>
+        <li><a href="reports.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Reports</a></li>
+        <li><a href="access_roles.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Access &amp; Roles</a></li>
+        <li><a href="audit_trail.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Audit Trail</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (240px, #0F2A3D) -->
+    <aside class="w-sidebar shrink-0 bg-navy text-on-navy min-h-[1024px] hidden md:flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Logo Block -->
+        <div class="px-gutter-sm pt-gutter-xs">
+          <div style="display:flex;align-items:center;gap:10px"><img src="logo.svg" alt="" width="36" height="36" style="width:36px;height:36px;flex:none"><div><div class="font-title text-title-md text-on-navy tracking-tight" data-design-text-token="title-md">AyuPramana</div>
+          <div class="font-label text-label-sm text-navy-muted mt-gutter-xs" data-design-text-token="label-sm">CTMS · PV</div></div></div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main menu">
+          <ul class="flex flex-col gap-gutter-xs" data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive">
+            <li>
+              <a href="about.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">info</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">About this project</span>
+              </a>
+            </li>
+            <li>
+              <a href="dashboard.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a href="trials.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">science</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Trials</span>
+              </a>
+            </li>
+            <li>
+              <a href="participants.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Participants</span>
+              </a>
+            </li>
+            <li>
+              <a href="safety.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-navy-highlight text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">health_and_safety</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Safety</span>
+              </a>
+            </li>
+            <li>
+              <a href="ethics.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">gavel</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Ethics</span>
+              </a>
+            </li>
+            <li>
+              <a href="reports.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">assessment</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Reports</span>
+              </a>
+            </li>
+            <li>
+              <a href="access_roles.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Access &amp; Roles</span>
+              </a>
+            </li>
+            <li>
+              <a href="audit_trail.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Audit Trail</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Bottom Unit Block -->
+      <div class="px-gutter-sm pt-gutter-lg border-t border-navy-highlight">
+        <div class="font-label text-label-nav text-on-navy" data-design-text-token="label-nav">Fictional data</div>
+        <div class="font-label text-label-sm text-navy-muted mt-gutter-xs" data-design-text-token="label-sm">Built by Sanjana</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area (#E8EEF4) -->
+    <main class="flex-1 bg-canvas-bg p-gutter-xl">
+      <div class="max-w-6xl mx-auto flex flex-col gap-gutter-lg">
+        <!-- Demonstration site notice -->
+        <div class="bg-surface rounded p-gutter-md shadow-sm flex items-start gap-gutter-sm" role="note">
+          <span class="material-symbols-outlined text-title-md text-on-surface-muted shrink-0" aria-hidden="true">info</span>
+          <p class="font-body text-body-md text-on-surface-muted">Demonstration site. Every trial, participant and safety case shown here is fictional. Built by Sanjana.</p>
+        </div>
+
+
+        <!-- Page Header -->
+        <header class="flex flex-wrap items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-navy" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg">New SAE report</h1>
+            <p class="font-subtitle text-subtitle-sm text-on-surface-muted" data-design-text-token="subtitle-sm">
+              Initial Serious Adverse Event intake · ABC Lifesciences Pvt Ltd
+            </p>
+          </div>
+        </header>
+
+        <!-- Form Card -->
+        <form class="bg-surface text-on-surface rounded p-gutter-lg shadow-sm flex flex-col gap-gutter-lg" data-component-id="card-action" data-component-type="card" data-component-variant="action">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+
+            <!-- Protocol -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">PROTOCOL</span>
+              <select class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-navy focus:border-navy focus:ring-1 focus:ring-navy">
+                <option value>Select</option>
+                <option value="AYU-CT-04" selected>AYU-CT-04, Moringa oleifera 500 mg tablet</option>
+                <option value="AYU-CT-02">AYU-CT-02 — Ashwagandha</option>
+                <option value="AYU-CT-05">AYU-CT-05 — Guduchi</option>
+                <option value="AYU-CT-06">AYU-CT-06 — Brahmi</option>
+              </select>
+            </label>
+
+            <!-- Site -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">SITE</span>
+              <select class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-navy focus:border-navy focus:ring-1 focus:ring-navy">
+                <option value>Select</option>
+                <option value="04" selected>Site 04, Mumbai</option>
+                <option value="02">Site 02, Pune</option>
+                <option value="07">Site 07, Nagpur</option>
+                <option value="05">Site 05, Nashik</option>
+              </select>
+            </label>
+
+            <!-- Participant ID -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">PARTICIPANT ID</span>
+              <input type="text" value="AYU04-04-018" placeholder="e.g. AYU04-04-018" class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-navy tabular-nums placeholder:text-on-surface-muted focus:border-navy focus:ring-1 focus:ring-navy">
+            </label>
+
+            <!-- Event term -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">EVENT TERM</span>
+              <input type="text" value="Acute transaminitis" placeholder="e.g. Acute transaminitis" class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-navy placeholder:text-on-surface-muted focus:border-navy focus:ring-1 focus:ring-navy">
+            </label>
+
+            <!-- Event onset date and time -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">EVENT ONSET DATE AND TIME</span>
+              <input type="text" value="21/12/2026 22:00" placeholder="DD/MM/YYYY HH:MM" class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-navy tabular-nums placeholder:text-on-surface-muted focus:border-navy focus:ring-1 focus:ring-navy">
+            </label>
+
+            <!-- Awareness date and time -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">AWARENESS DATE AND TIME</span>
+              <input type="text" value="21/12/2026 22:30" placeholder="DD/MM/YYYY HH:MM" class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-navy tabular-nums placeholder:text-on-surface-muted focus:border-navy focus:ring-1 focus:ring-navy">
+            </label>
+
+            <!-- Seriousness criteria -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">SERIOUSNESS CRITERIA</span>
+              <select class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-navy focus:border-navy focus:ring-1 focus:ring-navy">
+                <option value>Select</option>
+                <option value="hospitalisation" selected>Inpatient hospitalisation or prolongation</option>
+                <option value="life-threatening">Life-threatening</option>
+                <option value="death">Death</option>
+                <option value="disability">Persistent or significant disability</option>
+                <option value="medically-important">Other medically important event</option>
+              </select>
+            </label>
+
+            <!-- Severity -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">SEVERITY</span>
+              <select class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-navy focus:border-navy focus:ring-1 focus:ring-navy">
+                <option value="mild">Mild</option>
+                <option value="moderate">Moderate</option>
+                <option value="severe" selected>Severe</option>
+              </select>
+            </label>
+
+            <!-- Suspect drug -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">SUSPECT DRUG</span>
+              <input type="text" value="Moringa oleifera 500 mg tablet" placeholder="e.g. AYU-004 500 mg tablet" class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-navy placeholder:text-on-surface-muted focus:border-navy focus:ring-1 focus:ring-navy">
+            </label>
+
+            <!-- Initial causality -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">INITIAL CAUSALITY</span>
+              <select class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-navy focus:border-navy focus:ring-1 focus:ring-navy">
+                <option value>Select</option>
+                <option value="possible" selected>Possible</option>
+                <option value="probable">Probable</option>
+                <option value="related">Related</option>
+                <option value="unlikely">Unlikely</option>
+                <option value="unrelated">Unrelated</option>
+              </select>
+            </label>
+
+            <!-- Action taken -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">ACTION TAKEN</span>
+              <select class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-navy focus:border-navy focus:ring-1 focus:ring-navy">
+                <option value>Select</option>
+                <option value="withdrawn" selected>Drug withdrawn</option>
+                <option value="reduced">Dose reduced</option>
+                <option value="unchanged">Dose not changed</option>
+                <option value="na">Not applicable</option>
+              </select>
+            </label>
+
+            <!-- Outcome -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">OUTCOME</span>
+              <select class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-navy focus:border-navy focus:ring-1 focus:ring-navy">
+                <option value>Select</option>
+                <option value="recovering" selected>Recovering / resolving</option>
+                <option value="recovered">Recovered / resolved</option>
+                <option value="not-recovered">Not recovered / not resolved</option>
+                <option value="fatal">Fatal</option>
+                <option value="unknown">Unknown</option>
+              </select>
+            </label>
+
+            <!-- Narrative -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs md:col-span-2">
+              <span class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">NARRATIVE</span>
+              <textarea rows="5" placeholder="Describe clinical presentation, relevant baseline labs, concomitant medications, and management..." class="w-full rounded border border-outline bg-surface px-gutter-md py-gutter-sm font-body text-body-md text-navy placeholder:text-on-surface-muted focus:border-navy focus:ring-1 focus:ring-navy">A 62-year-old female participant enrolled in Protocol AYU-CT-04 at Site 04, Mumbai developed acute transaminitis 18 days after starting the oral study drug. ALT 412 U/L, AST 358 U/L, total bilirubin 1.4 mg/dL. Hospitalised, drug withheld.</textarea>
+            </label>
+
+          </div>
+
+          <!-- Form Footer Actions -->
+          <footer class="pt-gutter-lg border-t border-outline-variant flex flex-wrap items-center justify-between gap-gutter-md">
+            <span class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">
+              In a live system, the initial 24-hour report would be queued for CDSCO SUGAM submission
+            </span>
+            <div class="flex items-center gap-gutter-md">
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded bg-surface text-navy border border-outline hover:bg-surface-subtle focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors duration-state-change ease-state-change">
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Save draft</span>
+              </button>
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center px-gutter-lg py-gutter-sm rounded bg-navy text-on-navy hover:bg-navy-highlight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors duration-state-change ease-state-change">
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Submit</span>
+              </button>
+            </div>
+          </footer>
+        </form>
+
+      </div>
+    </main>
+  </div>
+
+
+</body></html>

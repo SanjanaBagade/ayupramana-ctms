@@ -1,0 +1,369 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AYU-CT-04 — AyuPramana CTMS · PV</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2A3D',
+        'on-navy': '#FFFFFF',
+        'navy-muted': '#B0C9E2',
+        'navy-highlight': '#1C3D54',
+        'canvas-bg': '#E8EEF4',
+        'on-canvas': '#0F2A3D',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F2A3D',
+        'on-surface-muted': '#526273',
+        'surface-subtle': '#F4F7FA',
+        'on-surface-subtle': '#3E4C59',
+        'outline': '#CBD5E1',
+        'outline-variant': '#DCE4EC',
+        'overdue': '#C0392B',
+        'on-overdue': '#FFFFFF',
+        'overdue-container': '#FDECEC',
+        'on-overdue-container': '#922B21',
+        'amber-alert': '#D97706',
+        'on-amber-alert': '#2A2A2A',
+        'amber-container': '#FEF3C7',
+        'on-amber-container': '#92400E',
+        'completed': '#1E8449',
+        'on-completed': '#FFFFFF',
+        'completed-container': '#E8F6EF',
+        'on-completed-container': '#145A32',
+        'pending': '#526273',
+        'on-pending': '#FFFFFF',
+        'pending-container': '#EDF1F7',
+        'on-pending-container': '#3E4C59',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'sidebar': '240px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'value': ['"Inter"', 'sans-serif'],
+        'subtitle': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'value-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'subtitle-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-nav': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+  <style>
+    @media (max-width: 767px) {
+      table { min-width: 680px; }
+    }
+    [data-component-type="card"], .pop, main .bg-surface.shadow-sm {
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    @media (hover: hover) {
+      [data-component-type="card"]:hover, .pop:hover, main .bg-surface.shadow-sm:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 30px rgba(15, 42, 61, 0.16);
+        position: relative;
+        z-index: 2;
+      }
+      main button, main a.rounded { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+      main button:hover, main a.rounded:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 42, 61, 0.18); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+      main *:hover { transform: none !important; }
+    }
+    body { -webkit-font-smoothing: antialiased; }
+    main { padding-bottom: 80px; }
+
+    a:focus-visible {
+      outline: 2px solid #1C3D54;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+    a:focus:not(:focus-visible) { outline: none; }
+  </style>
+</head>
+<body class="bg-canvas-bg text-on-surface font-body antialiased">
+  <!-- Mobile top bar (below tablet width only) -->
+  <div class="md:hidden bg-navy text-on-navy px-gutter-md pt-gutter-md pb-gutter-sm">
+    <div style="display:flex;align-items:center;gap:10px"><img src="logo.svg" alt="" width="36" height="36" style="width:36px;height:36px;flex:none"><div><div class="font-title text-title-md text-on-navy tracking-tight">AyuPramana</div>
+    <div class="font-label text-label-sm text-navy-muted">CTMS · PV</div></div></div>
+    <nav aria-label="Main menu" class="mt-gutter-sm -mx-gutter-md px-gutter-md overflow-x-auto">
+      <ul class="flex gap-gutter-xs w-max">
+        <li><a href="about.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">About this project</a></li>
+        <li><a href="dashboard.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Dashboard</a></li>
+        <li><a href="trials.html" aria-current="page" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-navy-highlight text-on-navy font-label text-label-nav whitespace-nowrap">Trials</a></li>
+        <li><a href="participants.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Participants</a></li>
+        <li><a href="safety.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Safety</a></li>
+        <li><a href="ethics.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Ethics</a></li>
+        <li><a href="reports.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Reports</a></li>
+        <li><a href="access_roles.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Access &amp; Roles</a></li>
+        <li><a href="audit_trail.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Audit Trail</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (240px, #0F2A3D) -->
+    <aside class="w-sidebar shrink-0 bg-navy text-on-navy min-h-[1024px] hidden md:flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Logo Block -->
+        <div class="px-gutter-sm pt-gutter-xs">
+          <div style="display:flex;align-items:center;gap:10px"><img src="logo.svg" alt="" width="36" height="36" style="width:36px;height:36px;flex:none"><div><div class="font-title text-title-md text-on-navy tracking-tight" data-design-text-token="title-md">AyuPramana</div>
+          <div class="font-label text-label-sm text-navy-muted mt-gutter-xs" data-design-text-token="label-sm">CTMS · PV</div></div></div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main menu">
+          <ul class="flex flex-col gap-gutter-xs" data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive">
+            <li>
+              <a href="about.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">info</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">About this project</span>
+              </a>
+            </li>
+            <li>
+              <a href="dashboard.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a href="trials.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-navy-highlight text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">science</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Trials</span>
+              </a>
+            </li>
+            <li>
+              <a href="participants.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Participants</span>
+              </a>
+            </li>
+            <li>
+              <a href="safety.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">health_and_safety</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Safety</span>
+              </a>
+            </li>
+            <li>
+              <a href="ethics.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">gavel</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Ethics</span>
+              </a>
+            </li>
+            <li>
+              <a href="reports.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">assessment</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Reports</span>
+              </a>
+            </li>
+            <li>
+              <a href="access_roles.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Access &amp; Roles</span>
+              </a>
+            </li>
+            <li>
+              <a href="audit_trail.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Audit Trail</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Bottom Unit Block -->
+      <div class="px-gutter-sm pt-gutter-lg border-t border-navy-highlight">
+        <div class="font-label text-label-nav text-on-navy" data-design-text-token="label-nav">Fictional data</div>
+        <div class="font-label text-label-sm text-navy-muted mt-gutter-xs" data-design-text-token="label-sm">Built by Sanjana</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area (#E8EEF4) -->
+    <main class="flex-1 min-w-0 bg-canvas-bg p-gutter-xl">
+      <div class="max-w-6xl mx-auto flex flex-col gap-gutter-lg">
+        <!-- Demonstration site notice -->
+        <div class="bg-surface rounded p-gutter-md shadow-sm flex items-start gap-gutter-sm" role="note">
+          <span class="material-symbols-outlined text-title-md text-on-surface-muted shrink-0" aria-hidden="true">info</span>
+          <p class="font-body text-body-md text-on-surface-muted">Demonstration site. Every trial, participant and safety case shown here is fictional. Built by Sanjana.</p>
+        </div>
+
+
+        <!-- Breadcrumb -->
+        <nav class="flex items-center gap-gutter-xs font-body text-body-md text-on-surface-muted" aria-label="Breadcrumb">
+          <a href="trials.html" class="hover:text-navy hover:underline decoration-outline">Trials</a>
+          <span aria-hidden="true">/</span>
+          <span class="text-navy">AYU-CT-04</span>
+        </nav>
+
+        <!-- Page Header -->
+        <header class="flex flex-wrap items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-navy tabular-nums" data-design-text-token="headline-lg">AYU-CT-04</h1>
+            <p class="font-subtitle text-subtitle-sm text-on-surface-muted max-w-2xl" data-design-text-token="subtitle-sm">Randomized double-blind study of Moringa oleifera 500 mg tablet in metabolic syndrome</p>
+          </div>
+          <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-completed-container text-on-completed-container" data-component-id="badge-success-chip" data-component-type="badge" data-component-variant="success" role="status">
+                      <span class="font-label text-label-sm" data-design-text-token="label-sm">Active</span>
+                    </span>
+        </header>
+
+        <!-- Summary card -->
+        <section aria-label="Trial summary" class="bg-surface text-on-surface rounded shadow-sm p-gutter-lg" data-component-id="card" data-component-type="card">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+                <div>
+                  <div class="font-label text-label-sm uppercase text-on-surface-muted">Principal investigator</div>
+                  <div class="font-value text-value-md text-navy mt-gutter-xs">Dr A. Deshmukh</div>
+                </div>
+                <div>
+                  <div class="font-label text-label-sm uppercase text-on-surface-muted">Sites</div>
+                  <div class="font-value text-value-md text-navy mt-gutter-xs">04 Mumbai · 02 Pune · 07 Nagpur · 05 Nashik</div>
+                </div>
+                <div>
+                  <div class="font-label text-label-sm uppercase text-on-surface-muted">Enrolment</div>
+                  <div class="font-value text-value-md text-navy mt-gutter-xs"><span class="tabular-nums">69 of 120</span>
+                  <div class="mt-gutter-xs h-1.5 w-full rounded-full bg-outline-variant overflow-hidden">
+                    <div class="h-full rounded-full bg-navy" style="width: 58%"></div>
+                  </div></div>
+                </div>
+                <div>
+                  <div class="font-label text-label-sm uppercase text-on-surface-muted">Open safety cases</div>
+                  <div class="font-value text-value-md text-navy mt-gutter-xs"><span class="tabular-nums">2</span></div>
+                </div>
+          </div>
+          <div class="mt-gutter-lg pt-gutter-md border-t border-outline-variant flex flex-wrap items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-amber-alert text-title-md" aria-hidden="true">schedule</span>
+            <span class="font-body text-body-md text-on-surface-subtle">Next milestone: 14-day analysis due 30 Dec 2026 for SAE-2026-0139</span>
+          </div>
+        </section>
+
+        <!-- Study details -->
+        <section aria-label="Study details" class="bg-surface text-on-surface rounded shadow-sm p-gutter-lg" data-component-id="card" data-component-type="card">
+          <h2 class="font-title text-title-md text-navy mb-gutter-md">Study details</h2>
+          <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-gutter-lg">
+                <div>
+                  <dt class="font-label text-label-sm uppercase text-on-surface-muted">Protocol ID</dt>
+                  <dd class="font-value text-value-md text-navy tabular-nums mt-gutter-xs">AYU-CT-04</dd>
+                </div>
+                <div>
+                  <dt class="font-label text-label-sm uppercase text-on-surface-muted">CTRI registration</dt>
+                  <dd class="font-value text-value-md text-navy tabular-nums mt-gutter-xs">CTRI/2026/04/000142</dd>
+                </div>
+                <div>
+                  <dt class="font-label text-label-sm uppercase text-on-surface-muted">Phase</dt>
+                  <dd class="font-value text-value-md text-navy mt-gutter-xs">Phase II</dd>
+                </div>
+                <div>
+                  <dt class="font-label text-label-sm uppercase text-on-surface-muted">Study drug</dt>
+                  <dd class="font-value text-value-md text-navy mt-gutter-xs">Moringa oleifera 500 mg tablet</dd>
+                </div>
+                <div>
+                  <dt class="font-label text-label-sm uppercase text-on-surface-muted">Condition</dt>
+                  <dd class="font-value text-value-md text-navy mt-gutter-xs">Metabolic syndrome</dd>
+                </div>
+                <div>
+                  <dt class="font-label text-label-sm uppercase text-on-surface-muted">Enrolment target</dt>
+                  <dd class="font-value text-value-md text-navy mt-gutter-xs"><span class="tabular-nums">120 participants</span></dd>
+                </div>
+          </dl>
+          <p class="font-body text-body-md text-on-surface-muted mt-gutter-lg">Ayurveda formulation, sponsored by an AYUSH research institution. Moringa oleifera leaf extract, 500 mg tablet.</p>
+        </section>
+
+        <!-- Sites and safety -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
+          <section aria-label="Sites" class="bg-surface text-on-surface rounded shadow-sm p-gutter-lg" data-component-id="card" data-component-type="card">
+            <h2 class="font-title text-title-md text-navy mb-gutter-md">Sites</h2>
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-outline-variant">
+                  <th scope="col" class="font-label text-label-sm uppercase text-on-surface-muted py-gutter-sm pr-gutter-md">Site code</th>
+                  <th scope="col" class="font-label text-label-sm uppercase text-on-surface-muted py-gutter-sm">City</th>
+                </tr>
+              </thead>
+              <tbody>
+                  <tr class="border-b border-outline-variant last:border-0">
+                    <td class="py-gutter-sm pr-gutter-md font-value text-value-md text-navy tabular-nums">04</td>
+                    <td class="py-gutter-sm font-body text-body-md text-on-surface">Mumbai</td>
+                  </tr>
+                  <tr class="border-b border-outline-variant last:border-0">
+                    <td class="py-gutter-sm pr-gutter-md font-value text-value-md text-navy tabular-nums">02</td>
+                    <td class="py-gutter-sm font-body text-body-md text-on-surface">Pune</td>
+                  </tr>
+                  <tr class="border-b border-outline-variant last:border-0">
+                    <td class="py-gutter-sm pr-gutter-md font-value text-value-md text-navy tabular-nums">07</td>
+                    <td class="py-gutter-sm font-body text-body-md text-on-surface">Nagpur</td>
+                  </tr>
+                  <tr class="border-b border-outline-variant last:border-0">
+                    <td class="py-gutter-sm pr-gutter-md font-value text-value-md text-navy tabular-nums">05</td>
+                    <td class="py-gutter-sm font-body text-body-md text-on-surface">Nashik</td>
+                  </tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section aria-label="Pharmacovigilance" class="bg-surface text-on-surface rounded shadow-sm p-gutter-lg flex flex-col gap-gutter-md" data-component-id="card" data-component-type="card">
+            <h2 class="font-title text-title-md text-navy">Pharmacovigilance</h2>
+            <p class="font-body text-body-md text-on-surface-subtle">2 open safety cases linked to this protocol.</p>
+            <a href="safety.html" class="inline-flex items-center gap-gutter-xs font-label text-label-md text-navy uppercase hover:underline decoration-outline self-start">View safety cases <span class="material-symbols-outlined text-title-sm" aria-hidden="true">arrow_forward</span></a>
+          </section>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</body></html>

@@ -1,0 +1,441 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SAE-2026-0142 — AyuPramana CTMS · PV</title>
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'navy': '#0F2A3D',
+        'on-navy': '#FFFFFF',
+        'navy-muted': '#B0C9E2',
+        'navy-highlight': '#1C3D54',
+        'canvas-bg': '#E8EEF4',
+        'on-canvas': '#0F2A3D',
+        'surface': '#FFFFFF',
+        'on-surface': '#0F2A3D',
+        'on-surface-muted': '#526273',
+        'surface-subtle': '#F4F7FA',
+        'on-surface-subtle': '#3E4C59',
+        'outline': '#CBD5E1',
+        'outline-variant': '#DCE4EC',
+        'overdue': '#C0392B',
+        'on-overdue': '#FFFFFF',
+        'overdue-container': '#FDECEC',
+        'on-overdue-container': '#922B21',
+        'amber-alert': '#D97706',
+        'on-amber-alert': '#2A2A2A',
+        'amber-container': '#FEF3C7',
+        'on-amber-container': '#92400E',
+        'completed': '#1E8449',
+        'on-completed': '#FFFFFF',
+        'completed-container': '#E8F6EF',
+        'on-completed-container': '#145A32',
+        'pending': '#526273',
+        'on-pending': '#FFFFFF',
+        'pending-container': '#EDF1F7',
+        'on-pending-container': '#3E4C59',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'sidebar': '240px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'value': ['"Inter"', 'sans-serif'],
+        'subtitle': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'value-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'subtitle-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-nav': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+  <style>
+    @media (max-width: 767px) {
+      table { min-width: 680px; }
+    }
+    [data-component-type="card"], .pop, main .bg-surface.shadow-sm {
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    @media (hover: hover) {
+      [data-component-type="card"]:hover, .pop:hover, main .bg-surface.shadow-sm:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 30px rgba(15, 42, 61, 0.16);
+        position: relative;
+        z-index: 2;
+      }
+      main button, main a.rounded { transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease; }
+      main button:hover, main a.rounded:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15, 42, 61, 0.18); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+      main *:hover { transform: none !important; }
+    }
+    body { -webkit-font-smoothing: antialiased; }
+    main { padding-bottom: 80px; }
+  </style>
+</head>
+<body class="bg-canvas-bg text-on-surface font-body antialiased">
+  <!-- Mobile top bar (below tablet width only) -->
+  <div class="md:hidden bg-navy text-on-navy px-gutter-md pt-gutter-md pb-gutter-sm">
+    <div style="display:flex;align-items:center;gap:10px"><img src="logo.svg" alt="" width="36" height="36" style="width:36px;height:36px;flex:none"><div><div class="font-title text-title-md text-on-navy tracking-tight">AyuPramana</div>
+    <div class="font-label text-label-sm text-navy-muted">CTMS · PV</div></div></div>
+    <nav aria-label="Main menu" class="mt-gutter-sm -mx-gutter-md px-gutter-md overflow-x-auto">
+      <ul class="flex gap-gutter-xs w-max">
+        <li><a href="about.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">About this project</a></li>
+        <li><a href="dashboard.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Dashboard</a></li>
+        <li><a href="trials.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Trials</a></li>
+        <li><a href="participants.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Participants</a></li>
+        <li><a href="safety.html" aria-current="page" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded bg-navy-highlight text-on-navy font-label text-label-nav whitespace-nowrap">Safety</a></li>
+        <li><a href="ethics.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Ethics</a></li>
+        <li><a href="reports.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Reports</a></li>
+        <li><a href="access_roles.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Access &amp; Roles</a></li>
+        <li><a href="audit_trail.html" class="flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded text-navy-muted font-label text-label-nav whitespace-nowrap">Audit Trail</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Persistent Left Sidebar (240px, #0F2A3D) -->
+    <aside class="w-sidebar shrink-0 bg-navy text-on-navy min-h-[1024px] hidden md:flex flex-col justify-between p-gutter-lg" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Logo Block -->
+        <div class="px-gutter-sm pt-gutter-xs">
+          <div style="display:flex;align-items:center;gap:10px"><img src="logo.svg" alt="" width="36" height="36" style="width:36px;height:36px;flex:none"><div><div class="font-title text-title-md text-on-navy tracking-tight" data-design-text-token="title-md">AyuPramana</div>
+          <div class="font-label text-label-sm text-navy-muted mt-gutter-xs" data-design-text-token="label-sm">CTMS · PV</div></div></div>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav aria-label="Main menu">
+          <ul class="flex flex-col gap-gutter-xs" data-component-id="list-interactive" data-component-type="list" data-component-variant="interactive">
+            <li>
+              <a href="about.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">info</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">About this project</span>
+              </a>
+            </li>
+            <li>
+              <a href="dashboard.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">dashboard</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a href="trials.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">science</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Trials</span>
+              </a>
+            </li>
+            <li>
+              <a href="participants.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">group</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Participants</span>
+              </a>
+            </li>
+            <li>
+              <a href="safety.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-navy-highlight text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">health_and_safety</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Safety</span>
+              </a>
+            </li>
+            <li>
+              <a href="ethics.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">gavel</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Ethics</span>
+              </a>
+            </li>
+            <li>
+              <a href="reports.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">assessment</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Reports</span>
+              </a>
+            </li>
+            <li>
+              <a href="access_roles.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">admin_panel_settings</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Access &amp; Roles</span>
+              </a>
+            </li>
+            <li>
+              <a href="audit_trail.html" class="flex items-center gap-gutter-sm px-gutter-md py-gutter-sm rounded text-navy-muted hover:bg-navy-highlight hover:text-on-navy transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">history</span>
+                <span class="font-label text-label-nav" data-design-text-token="label-nav">Audit Trail</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- Bottom Unit Block -->
+      <div class="px-gutter-sm pt-gutter-lg border-t border-navy-highlight">
+        <div class="font-label text-label-nav text-on-navy" data-design-text-token="label-nav">Fictional data</div>
+        <div class="font-label text-label-sm text-navy-muted mt-gutter-xs" data-design-text-token="label-sm">Built by Sanjana</div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area (#E8EEF4) -->
+    <main class="flex-1 bg-canvas-bg p-gutter-xl">
+      <div class="max-w-6xl mx-auto flex flex-col gap-gutter-lg">
+        <!-- Demonstration site notice -->
+        <div class="bg-surface rounded p-gutter-md shadow-sm flex items-start gap-gutter-sm" role="note">
+          <span class="material-symbols-outlined text-title-md text-on-surface-muted shrink-0" aria-hidden="true">info</span>
+          <p class="font-body text-body-md text-on-surface-muted">Demonstration site. Every trial, participant and safety case shown here is fictional. Built by Sanjana.</p>
+        </div>
+
+
+        <!-- Case Header -->
+        <header class="flex flex-wrap items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-navy tabular-nums" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg">SAE-2026-0142</h1>
+            <p class="font-subtitle text-subtitle-sm text-on-surface-muted" data-design-text-token="subtitle-sm">
+              ABC Lifesciences Pvt Ltd · Protocol AYU-CT-04 · Site 04, Mumbai
+            </p>
+          </div>
+
+          <span class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-overdue text-on-overdue shrink-0" data-component-id="badge-error-pill" data-component-type="badge" data-component-variant="error" role="status">
+            <span class="font-label text-label-md uppercase whitespace-nowrap" data-design-text-token="label-md">FOLLOW-UP OVERDUE</span>
+          </span>
+        </header>
+
+        <!-- 12-Field Case Metadata Card (3 columns) -->
+        <section aria-label="Case summary metadata" class="bg-surface text-on-surface rounded p-gutter-lg shadow-sm" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated">
+          <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-gutter-xl gap-y-gutter-lg">
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">REPORTER</dt>
+              <dd class="font-value text-value-md text-navy" data-design-text-token="value-md">Dr. A. Nair</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">EVENT ONSET</dt>
+              <dd class="font-value text-value-md text-navy tabular-nums" data-design-text-token="value-md">21 Dec 2026, 22:00</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">AWARENESS</dt>
+              <dd class="font-value text-value-md text-navy tabular-nums" data-design-text-token="value-md">21 Dec 2026, 22:30</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">RECEIVED</dt>
+              <dd class="flex flex-wrap items-center gap-gutter-sm font-value text-value-md text-navy tabular-nums" data-design-text-token="value-md">
+                <span>22 Dec 2026, 21:40</span>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-completed-container text-on-completed-container" data-component-id="badge-success-chip" data-component-type="badge" data-component-variant="success">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Within 24 h</span>
+                </span>
+              </dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">SUSPECT DRUG</dt>
+              <dd class="font-value text-value-md text-navy" data-design-text-token="value-md">AYU-004 500 mg</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">SERIOUSNESS</dt>
+              <dd class="font-value text-value-md text-navy" data-design-text-token="value-md">Serious (hospitalisation)</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">SEVERITY</dt>
+              <dd class="font-value text-value-md text-navy" data-design-text-token="value-md">Severe</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">INITIAL CAUSALITY</dt>
+              <dd class="font-value text-value-md text-navy" data-design-text-token="value-md">Possible</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">MedDRA PT (demo)</dt>
+              <dd class="font-value text-value-md text-navy" data-design-text-token="value-md">Drug-induced liver injury</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">ACTION</dt>
+              <dd class="font-value text-value-md text-navy" data-design-text-token="value-md">Drug withdrawn</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">OUTCOME</dt>
+              <dd class="font-value text-value-md text-navy" data-design-text-token="value-md">Not yet recovered</dd>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <dt class="font-label text-label-sm uppercase text-on-surface-muted" data-design-text-token="label-sm">CONCOMITANT MEDICINES</dt>
+              <dd class="font-value text-value-md text-navy" data-design-text-token="value-md">None reported</dd>
+            </div>
+          </dl>
+        </section>
+
+        <!-- Regulatory Timeline Card -->
+        <section class="bg-surface text-on-surface rounded p-gutter-lg shadow-sm" data-component-id="card-action" data-component-type="card" data-component-variant="action">
+          <header class="mb-gutter-lg">
+            <h2 class="font-title text-title-md text-navy" data-design-text-token="title-md">SAE reporting timeline</h2>
+          </header>
+
+          <div class="relative">
+            <!-- Horizontal Connecting Line -->
+            <div class="hidden md:block absolute top-3 left-0 right-0 h-0.5 bg-outline-variant mx-gutter-xl" aria-hidden="true"></div>
+
+            <ol class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg relative">
+              <!-- Step 1: Completed -->
+              <li class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-6 h-6 rounded-full bg-completed text-on-completed inline-flex items-center justify-center shrink-0 z-10">
+                    <span class="material-symbols-outlined text-label-md" aria-hidden="true">check</span>
+                  </span>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-completed-container text-on-completed-container" data-component-id="badge-success-chip" data-component-type="badge" data-component-variant="success" role="status">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Completed</span>
+                  </span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs pr-gutter-md">
+                  <p class="font-title text-title-sm text-navy" data-design-text-token="title-sm">24-hour report</p>
+                  <p class="font-subtitle text-subtitle-sm text-on-surface-muted" data-design-text-token="subtitle-sm">CDSCO, sponsor and EC</p>
+                  <p class="font-label text-label-sm text-on-surface-subtle tabular-nums mt-gutter-xs" data-design-text-token="label-sm">Completed 22 Dec 2026</p>
+                </div>
+              </li>
+
+              <!-- Step 2: Due -->
+              <li class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-6 h-6 rounded-full bg-amber-container text-on-amber-container border border-amber-alert inline-flex items-center justify-center shrink-0 z-10">
+                    <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">2</span>
+                  </span>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-amber-container text-on-amber-container" data-component-id="badge-warning-chip" data-component-type="badge" data-component-variant="warning" role="status">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Due</span>
+                  </span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs pr-gutter-md">
+                  <p class="font-title text-title-sm text-navy" data-design-text-token="title-sm">14-day report to CDSCO, EC, Head of Institution</p>
+                  <p class="font-subtitle text-subtitle-sm text-on-surface-muted" data-design-text-token="subtitle-sm">Within 14 days</p>
+                  <p class="font-label text-label-sm text-on-surface-subtle tabular-nums mt-gutter-xs" data-design-text-token="label-sm">Due 4 Jan 2027</p>
+                </div>
+              </li>
+
+              <!-- Step 3: Pending -->
+              <li class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-6 h-6 rounded-full bg-pending-container text-on-pending-container border border-outline inline-flex items-center justify-center shrink-0 z-10">
+                    <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">3</span>
+                  </span>
+                  <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-pending-container text-on-pending-container" data-component-id="badge-pending-chip" data-component-type="badge" data-component-variant="status" role="status">
+                    <span class="font-label text-label-sm" data-design-text-token="label-sm">Pending</span>
+                  </span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <p class="font-title text-title-sm text-navy" data-design-text-token="title-sm">30-day EC opinion</p>
+                  <p class="font-subtitle text-subtitle-sm text-on-surface-muted" data-design-text-token="subtitle-sm">Ethics committee causality opinion</p>
+                  <p class="font-label text-label-sm text-on-surface-subtle tabular-nums mt-gutter-xs" data-design-text-token="label-sm">Due 20 Jan 2027</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <footer class="mt-gutter-lg pt-gutter-md border-t border-outline-variant">
+            <p class="font-label text-label-sm text-on-surface-muted" data-design-text-token="label-sm">
+              Submissions are modelled on the CDSCO SUGAM portal
+            </p>
+          </footer>
+        </section>
+
+        <!-- Two-Column Detail Row: Narrative & Follow-up Actions -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg items-stretch">
+          <!-- Left Column: Narrative -->
+          <section class="bg-surface text-on-surface rounded p-gutter-lg shadow-sm h-full flex flex-col" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated">
+            <header class="mb-gutter-md">
+              <h2 class="font-title text-title-md text-navy" data-design-text-token="title-md">Narrative</h2>
+            </header>
+            <div class="flex flex-col gap-gutter-md max-w-prose">
+              <p class="font-body text-body-md text-on-surface text-pretty tabular-nums" data-design-text-token="body-md">
+                62/F developed liver injury 18 days after starting the drug. ALT 412 U/L, AST 358 U/L, ALP 140 U/L, total bilirubin 1.4 mg/dL. Hospitalised, drug withheld.
+              </p>
+            </div>
+          </section>
+
+          <!-- Right Column: Follow-up Actions -->
+          <section class="bg-surface text-on-surface rounded p-gutter-lg shadow-sm h-full flex flex-col" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated">
+            <header class="mb-gutter-md">
+              <h2 class="font-title text-title-md text-navy" data-design-text-token="title-md">Follow-ups</h2>
+            </header>
+            <ul class="divide-y divide-outline-variant" data-component-id="list-two-line" data-component-type="list" data-component-variant="two-line">
+              <!-- Action 1: Overdue -->
+              <li class="py-gutter-md first:pt-0 flex items-start justify-between gap-gutter-md">
+                <div class="flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-on-surface-muted text-title-md mt-gutter-xs" aria-hidden="true">check_box_outline_blank</span>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-title text-title-sm text-navy" data-design-text-token="title-sm">Repeat LFT</span>
+                    <span class="font-subtitle text-subtitle-sm text-on-surface-muted tabular-nums" data-design-text-token="subtitle-sm">23 Dec 2026</span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-overdue-container text-on-overdue-container shrink-0" data-component-id="badge-overdue-chip" data-component-type="badge" data-component-variant="error" role="status">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Overdue</span>
+                </span>
+              </li>
+
+              <!-- Action 2: Pending -->
+              <li class="py-gutter-md last:pb-0 flex items-start justify-between gap-gutter-md">
+                <div class="flex items-start gap-gutter-sm">
+                  <span class="material-symbols-outlined text-on-surface-muted text-title-md mt-gutter-xs" aria-hidden="true">check_box_outline_blank</span>
+                  <div class="flex flex-col gap-gutter-xs">
+                    <span class="font-title text-title-sm text-navy" data-design-text-token="title-sm">PI causality assessment</span>
+                    <span class="font-subtitle text-subtitle-sm text-on-surface-muted tabular-nums" data-design-text-token="subtitle-sm">25 Dec 2026</span>
+                  </div>
+                </div>
+                <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-pending-container text-on-pending-container shrink-0" data-component-id="badge-pending-chip" data-component-type="badge" data-component-variant="status" role="status">
+                  <span class="font-label text-label-sm" data-design-text-token="label-sm">Pending</span>
+                </span>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+
+</body></html>
