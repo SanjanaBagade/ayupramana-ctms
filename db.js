@@ -1,5 +1,5 @@
 // Paste your Supabase project URL and publishable (anon) key. Never the service_role key.
-const URL_ = '', KEY = '';
+const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_fY2r24cv6WGJBuyEF4SUIA_A79tUxDM';
 (async () => {
   if (!URL_ || !KEY || !window.supabase) return;
   const body = document.querySelector('main tbody');
