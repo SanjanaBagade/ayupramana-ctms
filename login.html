@@ -20,6 +20,7 @@
     <label>Email<input id="email" type="email" autocomplete="username" required></label>
     <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
     <button>Sign in</button>
+    <button type="button" id="guest">View as guest</button>
   </form>
   <div id="me" hidden><p id="who"></p><p id="can"></p><button id="out">Sign out</button></div>
   <p id="msg" role="status"></p>
@@ -31,6 +32,7 @@
 const sb = supabase.createClient(URL_, KEY);
 const $ = id => document.getElementById(id);
 const roles = {
+  guest: ['Guest', 'Can view the demo, but not change anything.'],
   pi: ['Principal Investigator', 'Can create and edit SAE reports.'],
   coordinator: ['Study Coordinator', 'Can create SAE reports, but not edit them.'],
   pv: ['Pharmacovigilance', 'Can create and edit SAE reports.']
@@ -49,6 +51,13 @@ $('f').onsubmit = async e => {
   const { error } = await sb.auth.signInWithPassword({ email: $('email').value, password: $('pw').value });
   $('msg').textContent = error ? 'Could not sign in: ' + error.message : '';
   render();
+};
+$('guest').onclick = async () => {
+  $('msg').textContent = 'Opening the demo…';
+  // Public on purpose: this account can only read fictional data.
+  const { error } = await sb.auth.signInWithPassword({ email: 'guest@ayupramana.demo', password: 'view-only-guest-2026' });
+  if (error) $('msg').textContent = 'Guest access is not available: ' + error.message;
+  else location.href = 'dashboard.html';
 };
 $('out').onclick = async () => { await sb.auth.signOut(); $('pw').value = ''; render(); };
 render();

@@ -158,6 +158,10 @@ async function auditPage() {
 (async () => {
   if (!URL_ || !KEY || !window.supabase) return;
   if (location.pathname.includes('login')) return;
+  document.documentElement.style.visibility = 'hidden';
+  const { data: auth } = await supabase.createClient(URL_, KEY).auth.getSession();
+  if (!auth.session) return location.replace('login.html');
+  document.documentElement.style.visibility = '';
   const side = document.querySelector('aside nav') || document.querySelector('aside') || document.querySelector('nav');
   if (side) {
     const a = document.createElement('a');
