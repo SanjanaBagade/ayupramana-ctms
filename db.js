@@ -2,6 +2,18 @@
 const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_fY2r24cv6WGJBuyEF4SUIA_A79tUxDM';
 (async () => {
   if (!URL_ || !KEY || !window.supabase) return;
+  if (location.pathname.includes('login')) return;
+  const side = document.querySelector('aside nav') || document.querySelector('aside') || document.querySelector('nav');
+  if (side) {
+    const a = document.createElement('a');
+    a.href = 'login.html';
+    a.textContent = 'Sign in';
+    a.style.cssText = 'display:block;padding:10px 16px;font-weight:600;text-decoration:underline';
+    side.append(a);
+    supabase.createClient(URL_, KEY).auth.getSession().then(({ data }) => {
+      if (data.session) a.textContent = 'My account';
+    });
+  }
   const id = new URLSearchParams(location.search).get('id');
   if (location.pathname.includes('sae_case')) {
     if (!id || id === 'SAE-2026-0142') return;

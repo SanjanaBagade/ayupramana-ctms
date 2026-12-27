@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in — AyuPramana</title>
+<style>
+  body{margin:0;font-family:Inter,system-ui,sans-serif;background:#e8eef4;color:#0f2a3d;display:grid;place-items:center;min-height:100vh}
+  main{background:#fff;border-radius:12px;padding:32px;width:min(360px,86vw);box-shadow:0 8px 24px #0f2a3d1f}
+  label{display:block;margin-top:14px;font-size:14px}
+  input{box-sizing:border-box;width:100%;padding:10px;margin-top:4px;border:1px solid #b0c9e2;border-radius:6px;font:inherit}
+  button{margin-top:18px;width:100%;padding:12px;border:0;border-radius:6px;background:#0f2a3d;color:#fff;font:600 15px inherit;cursor:pointer}
+  a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <h1>AyuPramana</h1>
+  <form id="f">
+    <label>Email<input id="email" type="email" autocomplete="username" required></label>
+    <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
+    <button>Sign in</button>
+  </form>
+  <div id="me" hidden><p id="who"></p><p id="can"></p><button id="out">Sign out</button></div>
+  <p id="msg" role="status"></p>
+  <p><a href="dashboard.html">Back to dashboard</a></p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="db.js"></script>
+<script>
+const sb = supabase.createClient(URL_, KEY);
+const $ = id => document.getElementById(id);
+const roles = {
+  pi: ['Principal Investigator', 'Can create and edit SAE reports.'],
+  coordinator: ['Study Coordinator', 'Can create SAE reports, but not edit them.'],
+  pv: ['Pharmacovigilance', 'Can create and edit SAE reports.']
+};
+async function render() {
+  const { data: { session } } = await sb.auth.getSession();
+  $('f').hidden = !!session; $('me').hidden = !session;
+  if (!session) return;
+  const { data } = await sb.from('profiles').select('full_name, role').eq('id', session.user.id).maybeSingle();
+  const r = data && roles[data.role];
+  $('who').textContent = data ? `Signed in as ${data.full_name} (${r ? r[0] : data.role})` : 'Signed in, but no role is assigned.';
+  $('can').textContent = r ? r[1] : '';
+}
+$('f').onsubmit = async e => {
+  e.preventDefault(); $('msg').textContent = 'Signing in…';
+  const { error } = await sb.auth.signInWithPassword({ email: $('email').value, password: $('pw').value });
+  $('msg').textContent = error ? 'Could not sign in: ' + error.message : '';
+  render();
+};
+$('out').onclick = async () => { await sb.auth.signOut(); $('pw').value = ''; render(); };
+render();
+</script>
+</body>
+</html>
