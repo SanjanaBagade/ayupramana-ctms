@@ -283,6 +283,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                   <th scope="col" class="pl-gutter-lg pr-3 py-gutter-md font-label text-label-sm uppercase text-[#5A7183] whitespace-nowrap">
                     <span data-design-text-token="label-sm">TIMESTAMP</span>
                   </th>
+                  <th scope="col" class="px-3 py-gutter-md font-label text-label-sm uppercase text-[#5A7183] whitespace-nowrap">CASE</th>
                   <th scope="col" class="px-3 py-gutter-md font-label text-label-sm uppercase text-[#5A7183] whitespace-nowrap">
                     <span data-design-text-token="label-sm">USER</span>
                   </th>
@@ -307,233 +308,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </tr>
               </thead>
               <tbody class="divide-y divide-[#E3E9EF]">
-                <!-- Row 1 -->
-                <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
-                  <td class="pl-gutter-lg pr-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">21 Dec 2026 22:41</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-value text-value-md text-navy whitespace-nowrap align-top">
-                    <span data-design-text-token="value-md">R. Kulkarni</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Study Coordinator</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Created</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">—</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">—</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface align-top">
-                    <span data-design-text-token="body-md">Record created</span>
-                  </td>
-                  <td class="pl-3 pr-gutter-lg py-gutter-md font-body text-body-md text-on-surface-subtle align-top">
-                    <span data-design-text-token="body-md">Initial intake from site</span>
-                  </td>
-                </tr>
-
-                <!-- Row 2 -->
-                <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
-                  <td class="pl-gutter-lg pr-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">21 Dec 2026 22:58</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-value text-value-md text-navy whitespace-nowrap align-top">
-                    <span data-design-text-token="value-md">S. Deshmukh</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Pharmacovigilance</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Edited</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Onset time</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted tabular-nums whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">21/12/2026 20:00</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">21/12/2026 22:00</span>
-                  </td>
-                  <td class="pl-3 pr-gutter-lg py-gutter-md font-body text-body-md text-on-surface-subtle align-top">
-                    <span data-design-text-token="body-md">Source document correction</span>
-                  </td>
-                </tr>
-
-                <!-- Row 3 -->
-                <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
-                  <td class="pl-gutter-lg pr-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">22 Dec 2026 09:12</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-value text-value-md text-navy whitespace-nowrap align-top">
-                    <span data-design-text-token="value-md">Dr A. Nair</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Principal Investigator</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Edited</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Severity</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Moderate</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Severe</span>
-                  </td>
-                  <td class="pl-3 pr-gutter-lg py-gutter-md font-body text-body-md text-on-surface-subtle align-top">
-                    <span data-design-text-token="body-md">Lab values reviewed</span>
-                  </td>
-                </tr>
-
-                <!-- Row 4 -->
-                <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
-                  <td class="pl-gutter-lg pr-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">22 Dec 2026 09:15</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-value text-value-md text-navy whitespace-nowrap align-top">
-                    <span data-design-text-token="value-md">Dr A. Nair</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Principal Investigator</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Edited</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Causality</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Unlikely</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Possible</span>
-                  </td>
-                  <td class="pl-3 pr-gutter-lg py-gutter-md font-body text-body-md text-on-surface-subtle align-top">
-                    <span data-design-text-token="body-md">Temporal relationship to study drug</span>
-                  </td>
-                </tr>
-
-                <!-- Row 5 -->
-                <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
-                  <td class="pl-gutter-lg pr-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">22 Dec 2026 10:02</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-value text-value-md text-navy whitespace-nowrap align-top">
-                    <span data-design-text-token="value-md">S. Deshmukh</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Pharmacovigilance</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Edited</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">MedDRA code (demo)</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">blank</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">10053863</span>
-                  </td>
-                  <td class="pl-3 pr-gutter-lg py-gutter-md font-body text-body-md text-on-surface-subtle align-top">
-                    <span data-design-text-token="body-md">Demo coding, MedDRA 27.0</span>
-                  </td>
-                </tr>
-
-                <!-- Row 6 -->
-                <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
-                  <td class="pl-gutter-lg pr-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">23 Dec 2026 14:05</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-value text-value-md text-navy whitespace-nowrap align-top">
-                    <span data-design-text-token="value-md">S. Deshmukh</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Pharmacovigilance</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Submitted</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Reporting</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Not sent</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface align-top">
-                    <span data-design-text-token="body-md">24h initial notification sent to DCGI</span>
-                  </td>
-                  <td class="pl-3 pr-gutter-lg py-gutter-md font-body text-body-md text-on-surface-subtle align-top">
-                    <span data-design-text-token="body-md">Late, 24h clock exceeded</span>
-                  </td>
-                </tr>
-
-                <!-- Row 7 -->
-                <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
-                  <td class="pl-gutter-lg pr-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">23 Dec 2026 15:40</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-value text-value-md text-navy whitespace-nowrap align-top">
-                    <span data-design-text-token="value-md">M. Iyer</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Monitor</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Viewed</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">—</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">—</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">—</span>
-                  </td>
-                  <td class="pl-3 pr-gutter-lg py-gutter-md font-body text-body-md text-on-surface-subtle align-top">
-                    <span data-design-text-token="body-md">Routine monitoring</span>
-                  </td>
-                </tr>
-
-                <!-- Row 8 -->
-                <tr class="hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
-                  <td class="pl-gutter-lg pr-3 py-gutter-md font-body text-body-md text-on-surface-subtle tabular-nums whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">24 Dec 2026 11:05</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-value text-value-md text-navy whitespace-nowrap align-top">
-                    <span data-design-text-token="value-md">Dr A. Nair</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-subtle whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Principal Investigator</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Edited</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Outcome</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface-muted whitespace-nowrap align-top">
-                    <span data-design-text-token="body-md">Hospitalised</span>
-                  </td>
-                  <td class="px-3 py-gutter-md font-body text-body-md text-on-surface align-top">
-                    <span data-design-text-token="body-md">Recovering / resolving</span>
-                  </td>
-                  <td class="pl-3 pr-gutter-lg py-gutter-md font-body text-body-md text-on-surface-subtle align-top">
-                    <span data-design-text-token="body-md">Follow-up 1 received</span>
-                  </td>
-                </tr>
+                <tr><td colspan="9" style="padding:24px">Loading…</td></tr>
               </tbody>
               <tfoot>
                 <tr class="border-t border-[#E3E9EF]">
-                  <td colspan="8" class="px-gutter-lg py-3 text-right font-label text-[12px] font-medium text-[#5A7183]">
+                  <td colspan="9" class="px-gutter-lg py-3 text-right font-label text-[12px] font-medium text-[#5A7183]">
                     Entries are designed to be time-stamped, attributed and protected from editing or deletion, and retained for the life of the study.
                   </td>
                 </tr>
@@ -547,10 +326,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="db.js"></script>
 <script>
 [...document.querySelectorAll('button')].find(b=>b.textContent.includes('Export log')).onclick=()=>{
-  const csv=[...document.querySelector('main table').rows].map(r=>[...r.cells].map(c=>'"'+c.innerText.trim().replace(/"/g,'""')+'"').join(',')).join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='audit-SAE-2026-0142.csv';a.click();
+  const csv=[...document.querySelector('main table').rows].map(r=>[...r.cells].map(c=>'"'+c.innerText.trim().replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='audit-trail.csv';a.click();
 };
 </script>
 </body></html>

@@ -25,6 +25,8 @@ async function caseActions(main, c, when) {
   };
   add('h2', 'Actions', 'font-weight:600;margin-bottom:12px');
   main.append(box);
+  const log = add('a', 'View audit trail for this case', 'display:block;margin-bottom:12px;text-decoration:underline');
+  log.href = 'audit_trail.html?id=' + encodeURIComponent(c.case_id);
   const { data: row, error } = await sb.from('sae_cases').select('pi_signed_at').eq('case_id', c.case_id).single();
   if (error) return add('p', 'Actions are unavailable: ' + error.message);
   add('p', 'PI sign-off: ' + (row.pi_signed_at ? when(row.pi_signed_at) : 'Not yet'), 'margin-bottom:12px');
@@ -62,6 +64,60 @@ async function caseActions(main, c, when) {
   });
   box.append(note);
 }
+// One audit entry can change several fields: give each field its own line.
+function auditLines(entry) {
+  const labels = { case_id:'Case', site:'Site', drug:'Suspect drug', seriousness:'Seriousness', awareness_at:'Awareness', details:'Report details',
+    report_24h_at:'24-hour report', pi_signed_at:'PI sign-off', report_14d_at:'14-day report', ec_opinion_at:'EC opinion', closed_at:'Case closed',
+    due_14d:'14-day due', due_ec:'EC opinion due', followup_due:'Follow-up due' };
+  if (entry.action === 'INSERT') return [{ action:'Created', field:'Case', before:null, after:'New case' }];
+  const before = entry.old_row || {}, after = entry.new_row || {};
+  return Object.keys(after)
+    .filter(k => k !== 'pi_signed_by' && JSON.stringify(before[k]) !== JSON.stringify(after[k]))
+    .map(k => ({ action:'Edited', field: labels[k] || k, before: before[k], after: after[k] }));
+}
+async function auditPage() {
+  const tz = 'Asia/Kolkata';
+  const when = d => new Date(d).toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', timeZone: tz });
+  const show = v => v == null ? '—' : typeof v === 'object' ? JSON.stringify(v)
+    : /^\d{4}-\d\d-\d\dT/.test(v) ? when(v) : String(v);
+  const roles = { pi:'Principal Investigator', coordinator:'Study Coordinator', pv:'Pharmacovigilance' };
+  const main = document.querySelector('main'), tbody = main.querySelector('tbody');
+  const subtitle = main.querySelector('header p');
+  const stats = [...main.querySelectorAll('section[aria-label="Audit trail summary"] > div')].map(d => d.lastElementChild);
+  const message = text => {
+    tbody.innerHTML = '<tr><td colspan="9" style="padding:24px"></td></tr>';
+    tbody.querySelector('td').textContent = text;
+    stats.forEach(x => x.textContent = '—');
+    subtitle.textContent = 'append-only record';
+  };
+  message('Loading…');
+  const sb = supabase.createClient(URL_, KEY);
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return message('Sign in to see the audit trail.');
+  const id = new URLSearchParams(location.search).get('id');
+  let query = sb.from('audit_log').select('*').order('at', { ascending: false }).order('id', { ascending: false });
+  if (id) query = query.eq('case_id', id);
+  const { data, error } = await query;
+  if (error) return message('Could not load the audit trail: ' + error.message);
+  if (!data.length) return message('No entries to show. Your account needs a role to read the log.');
+  const rows = data.flatMap(e => auditLines(e).map(l => [
+    when(e.at), e.case_id, e.user_name || (e.user_id ? 'User ' + e.user_id.slice(0, 8) : 'SQL Editor'),
+    roles[e.user_role] || e.user_role || 'Not recorded', l.action, l.field, show(l.before), show(l.after), '—'
+  ]));
+  tbody.replaceChildren(...rows.map(values => {
+    const tr = document.createElement('tr');
+    values.forEach(v => {
+      const td = tr.insertCell();
+      td.className = 'px-3 py-gutter-md font-body text-body-md align-top';
+      td.textContent = v;
+    });
+    return tr;
+  }));
+  stats[0].textContent = when(data[data.length - 1].at);
+  stats[1].textContent = when(data[0].at);
+  stats[2].textContent = rows.length;
+  subtitle.textContent = `${id || 'All cases'} · append-only record · ${rows.length} entries`;
+}
 (async () => {
   if (!URL_ || !KEY || !window.supabase) return;
   if (location.pathname.includes('login')) return;
@@ -77,6 +133,7 @@ async function caseActions(main, c, when) {
     });
   }
   const id = new URLSearchParams(location.search).get('id');
+  if (location.pathname.includes('audit')) return auditPage();
   if (location.pathname.includes('sae_case')) {
     if (!id || id === 'SAE-2026-0142') return;
     const main = document.querySelector('main').firstElementChild;
