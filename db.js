@@ -108,6 +108,40 @@ const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_f
     }
     return;
   }
+  const reg = location.pathname.includes('participants') ? 'participants' : /trials(\.html)?$/.test(location.pathname) ? 'trials' : '';
+  if (reg) {
+    const tbody = document.querySelector('main tbody');
+    const { data, error } = await supabase.createClient(URL_, KEY).from(reg).select('*').order('sort');
+    if (error || !data.length) return;
+    const leaf = el => { while (el.firstElementChild) el = el.firstElementChild; return el; };
+    const col = reg === 'trials' ? 6 : 4;
+    const template = tbody.rows[0].cloneNode(true);
+    const badges = {};
+    [...tbody.rows].forEach(r => badges[r.cells[col].textContent.trim()] = r.cells[col].innerHTML);
+    const fmt = d => d ? new Date(d).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' }) : '—';
+    tbody.replaceChildren(...data.map(x => {
+      const values = reg === 'trials'
+        ? [x.protocol_id, x.title, x.drug, x.ctri_no, x.phase, `${x.enrolled} / ${x.target}`, x.status]
+        : [x.participant_id, x.protocol_id, x.site, x.age_sex, x.consent, fmt(x.last_visit), fmt(x.next_visit)];
+      const tr = template.cloneNode(true);
+      values.forEach((v, i) => {
+        if (i === col) tr.cells[i].innerHTML = badges[v] || Object.values(badges)[0];
+        leaf(tr.cells[i]).textContent = v ?? '—';
+      });
+      if (reg === 'trials') {
+        const page = `trial_${x.protocol_id}.html`;
+        tr.dataset.href = page;
+        tr.cells[0].querySelector('a').href = page;
+        tr.style.cursor = 'pointer';
+        tr.onclick = () => location.href = page;
+      } else {
+        tr.style.cursor = 'pointer';
+        tr.tabIndex = 0;
+      }
+      return tr;
+    }));
+    return;
+  }
   const body = document.querySelector('main tbody');
   const { data, error } = await supabase.createClient(URL_, KEY)
     .from('safety_queue').select('*').order('case_id', { ascending: false });
