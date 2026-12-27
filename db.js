@@ -13,6 +13,35 @@ function nextStep(c, today) {
   if (!c.ec_opinion_at) return ['EC opinion', c.due_ec, c.due_ec < today, ''];
   return null;
 }
+// One SAE case as an HL7 FHIR R4 Bundle. Only the participant ID is shared, no name or contact.
+function fhirBundle(c) {
+  const d = c.details || {};
+  const id = () => 'urn:uuid:' + crypto.randomUUID();
+  const ids = { patient: id(), study: id(), subject: id(), event: id() };
+  const onset = /^(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d)$/.exec(d.Onset || '');
+  const entry = [], put = (fullUrl, resource) => entry.push({ fullUrl, resource });
+  const pid = d['Participant ID'];
+  if (pid) put(ids.patient, { resourceType:'Patient', identifier:[{ value: pid }] });
+  if (d.Protocol) put(ids.study, { resourceType:'ResearchStudy', identifier:[{ value: d.Protocol }], status:'active' });
+  if (pid && d.Protocol) put(ids.subject, { resourceType:'ResearchSubject', status:'on-study',
+    study:{ reference: ids.study }, individual:{ reference: ids.patient } });
+  const sev = (d.Severity || '').toLowerCase();
+  put(ids.event, {
+    resourceType:'AdverseEvent', identifier:{ value: c.case_id }, actuality:'actual',
+    subject: pid ? { reference: ids.patient } : { display:'Not recorded' },
+    event: d['Event term'] ? { text: d['Event term'] } : undefined,
+    date: onset ? `${onset[3]}-${onset[2]}-${onset[1]}T${onset[4]}:00+05:30` : undefined,
+    detected: c.awareness_at,
+    seriousness: c.seriousness ? { text: c.seriousness } : undefined,
+    severity: ['mild','moderate','severe'].includes(sev)
+      ? { coding:[{ system:'http://terminology.hl7.org/CodeSystem/adverse-event-severity', code: sev }] } : undefined,
+    outcome: d.Outcome ? { text: d.Outcome } : undefined,
+    suspectEntity: [{ instance:{ display: c.drug },
+      causality: d.Causality ? [{ assessment:{ text: d.Causality } }] : undefined }],
+    study: d.Protocol ? [{ reference: ids.study }] : undefined
+  });
+  return { resourceType:'Bundle', type:'collection', timestamp: new Date().toISOString(), entry };
+}
 // Buttons that move a case forward. The database (step2.sql) enforces the same rules.
 async function caseActions(main, c, when) {
   const sb = supabase.createClient(URL_, KEY);
@@ -27,6 +56,14 @@ async function caseActions(main, c, when) {
   main.append(box);
   const log = add('a', 'View audit trail for this case', 'display:block;margin-bottom:12px;text-decoration:underline');
   log.href = 'audit_trail.html?id=' + encodeURIComponent(c.case_id);
+  const exp = add('button', 'Download FHIR R4 (JSON)', 'display:block;margin-bottom:12px;padding:10px 16px;border:1px solid;border-radius:6px;font-weight:600;cursor:pointer');
+  exp.type = 'button';
+  exp.onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(fhirBundle(c), null, 2)], { type:'application/fhir+json' }));
+    a.download = c.case_id + '.fhir.json';
+    a.click();
+  };
   const { data: row, error } = await sb.from('sae_cases').select('pi_signed_at').eq('case_id', c.case_id).single();
   if (error) return add('p', 'Actions are unavailable: ' + error.message);
   add('p', 'PI sign-off: ' + (row.pi_signed_at ? when(row.pi_signed_at) : 'Not yet'), 'margin-bottom:12px');
