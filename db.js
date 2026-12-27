@@ -13,6 +13,55 @@ function nextStep(c, today) {
   if (!c.ec_opinion_at) return ['EC opinion', c.due_ec, c.due_ec < today, ''];
   return null;
 }
+// Buttons that move a case forward. The database (step2.sql) enforces the same rules.
+async function caseActions(main, c, when) {
+  const sb = supabase.createClient(URL_, KEY);
+  const box = document.createElement('section');
+  box.className = 'bg-surface rounded p-gutter-lg shadow-sm';
+  box.style.marginTop = '16px';
+  const add = (tag, text, css = '') => {
+    const el = document.createElement(tag);
+    el.textContent = text; el.style.cssText = css; box.append(el); return el;
+  };
+  add('h2', 'Actions', 'font-weight:600;margin-bottom:12px');
+  main.append(box);
+  const { data: row, error } = await sb.from('sae_cases').select('pi_signed_at').eq('case_id', c.case_id).single();
+  if (error) return add('p', 'Actions are unavailable: ' + error.message);
+  add('p', 'PI sign-off: ' + (row.pi_signed_at ? when(row.pi_signed_at) : 'Not yet'), 'margin-bottom:12px');
+  if (c.closed_at) return add('p', 'This case is closed.');
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) return add('p', 'Sign in as PI or Pharmacovigilance to act on this case.');
+  const { data: me } = await sb.from('profiles').select('role').eq('id', session.user.id).maybeSingle();
+  const role = me && me.role;
+  if (role !== 'pi' && role !== 'pv') return add('p', 'Your role can view this case but not change it.');
+  const steps = [
+    ['Mark 24-hour report sent', 'report_24h_at', !c.report_24h_at],
+    ['Sign off as PI', 'pi_signed_at', role === 'pi' && c.report_24h_at && !row.pi_signed_at],
+    ['Mark 14-day report sent', 'report_14d_at', row.pi_signed_at && !c.report_14d_at],
+    ['Record EC opinion received', 'ec_opinion_at', c.report_14d_at && !c.ec_opinion_at],
+    ['Close case', 'closed_at', c.report_24h_at && c.report_14d_at]
+  ].filter(x => x[2]);
+  if (!steps.length) return add('p', 'Waiting for PI sign-off.');
+  const note = document.createElement('p');
+  note.setAttribute('role', 'status');
+  steps.forEach(([label, field]) => {
+    const b = add('button', label, 'margin:0 8px 8px 0;padding:10px 16px;border:1px solid;border-radius:6px;font-weight:600;cursor:pointer');
+    b.type = 'button';
+    b.onclick = async () => {
+      if (!window.confirm(label + '? This cannot be undone.')) return;
+      b.disabled = true; note.textContent = 'Saving…';
+      const { data, error } = await sb.from('sae_cases')
+        .update({ [field]: new Date().toISOString() }).eq('case_id', c.case_id).select('case_id');
+      if (error || !data.length) {
+        b.disabled = false;
+        note.textContent = 'Not saved: ' + (error ? error.message : 'your role cannot edit this case.');
+        return;
+      }
+      location.reload();
+    };
+  });
+  box.append(note);
+}
 (async () => {
   if (!URL_ || !KEY || !window.supabase) return;
   if (location.pathname.includes('login')) return;
@@ -41,11 +90,12 @@ function nextStep(c, today) {
     const day = d => new Date(d).toLocaleDateString('en-GB', { dateStyle:'medium', timeZone:'Asia/Kolkata' });
     const card = (title, items) => `<section class="bg-surface rounded p-gutter-lg shadow-sm" style="margin-top:16px"><h2 style="font-weight:600;margin-bottom:12px">${title}</h2><dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">${items.map(([k, v]) => `<div><dt style="font-size:12px;opacity:.7">${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>`;
     document.title = c.case_id;
-    return show(`<h1 style="font-size:32px;font-weight:700">${esc(c.case_id)}</h1>`
+    show(`<h1 style="font-size:32px;font-weight:700">${esc(c.case_id)}</h1>`
       + card('Case', [['Site', c.site], ['Suspect drug', c.drug], ['Seriousness', c.seriousness], ['Awareness', when(c.awareness_at)], ['Status', c.closed_at ? 'Closed' : 'Open']])
       + card('Reporting timeline', [['24-hour report', when(c.report_24h_at)], ['14-day report', when(c.report_14d_at)], ['14-day due', day(c.due_14d)], ['EC opinion', when(c.ec_opinion_at)], ['EC opinion due', day(c.due_ec)], ['Closed', when(c.closed_at)]])
       + (c.details ? card('Report details', Object.entries(c.details)) : '')
       + '<p style="margin-top:16px"><a href="safety.html">← Back to Safety</a></p>');
+    return caseActions(main, c, when);
   }
   if (location.pathname.includes('dashboard')) {
     const { data, error } = await supabase.createClient(URL_, KEY).from('safety_queue').select('*');
