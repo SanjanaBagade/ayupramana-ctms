@@ -403,6 +403,31 @@ async function auditPage() {
   const note = msg => body.innerHTML = `<tr><td colspan="6" class="p-gutter-lg">${msg}</td></tr>`;
   if (error) return note('Could not load cases. Refresh to try again.');
   if (!data.length) return note('No SAE cases yet.');
+  const exp = document.createElement('button');
+  exp.type = 'button';
+  exp.textContent = 'Export CDISC AE (CSV)';
+  exp.style.cssText = 'margin:0 0 12px;padding:10px 16px;border:1px solid;border-radius:6px;font-weight:600;cursor:pointer';
+  body.closest('table').before(exp);
+  exp.onclick = () => {
+    const up = v => (v || '').trim().toUpperCase();
+    const pick = (v, list) => list.find(x => up(v).replace(/\s/g, '') === x.replace(/\s/g, '')) || up(v);
+    const iso = v => (v || '').replace(/^(\d\d)\/(\d\d)\/(\d{4}) (\d\d:\d\d)$/, '$3-$2-$1T$4');
+    const seq = {};
+    const rows = data.filter(c => c.details).sort((a, b) => a.case_id.localeCompare(b.case_id)).map(c => {
+      const d = c.details, id = d['Participant ID'];
+      const study = ((d.Protocol || '').match(/[A-Z]+-CT-\d\d/) || [''])[0];
+      seq[id] = (seq[id] || 0) + 1;
+      return [study, 'AE', `${study}-${id}`, seq[id], d['Event term'], up(d.Severity), 'Y',
+        c.seriousness === 'hospitalisation' ? 'Y' : 'N', c.seriousness === 'life-threatening' ? 'Y' : 'N', c.seriousness === 'medically-important' ? 'Y' : 'N',
+        up(d.Causality), up(d['Action taken']), pick(d.Outcome, ['RECOVERED/RESOLVED', 'RECOVERING/RESOLVING', 'NOT RECOVERED/NOT RESOLVED', 'FATAL', 'UNKNOWN']), iso(d.Onset)];
+    });
+    const head = ['STUDYID','DOMAIN','USUBJID','AESEQ','AETERM','AESEV','AESER','AESHOSP','AESLIFE','AESMIE','AEREL','AEACN','AEOUT','AESTDTC'];
+    const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([[head, ...rows].map(r => r.map(cell).join(',')).join('\r\n')], { type:'text/csv' }));
+    a.download = 'ae.csv';
+    a.click();
+  };
   const day = d => new Date(d).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric', timeZone:'Asia/Kolkata' });
   const today = new Date().toLocaleDateString('en-CA', { timeZone:'Asia/Kolkata' });
   body.replaceChildren(...data.map(c => {
