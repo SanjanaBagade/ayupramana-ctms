@@ -21,6 +21,37 @@ const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_f
       + card('Reporting timeline', [['24-hour report', when(c.report_24h_at)], ['14-day report', when(c.report_14d_at)], ['14-day due', day(c.due_14d)], ['EC opinion', when(c.ec_opinion_at)], ['EC opinion due', day(c.due_ec)], ['Closed', when(c.closed_at)]])
       + '<p style="margin-top:16px"><a href="safety.html">← Back to Safety</a></p>');
   }
+  if (location.pathname.includes('dashboard')) {
+    const { data, error } = await supabase.createClient(URL_, KEY).from('safety_queue').select('*');
+    const cards = [...document.querySelectorAll('main section:first-of-type article')];
+    const list = [...document.querySelectorAll('main h2')].find(h => h.textContent.includes('deadlines')).closest('section').querySelector('ul');
+    if (error) { cards.forEach(a => a.children[1].textContent = '–'); list.innerHTML = '<li>Could not load cases. Refresh to try again.</li>'; return; }
+    const now = new Date(), tz = 'Asia/Kolkata';
+    const today = now.toLocaleDateString('en-CA', { timeZone: tz });
+    const fmt = d => new Date(d).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric', timeZone: tz });
+    const open = data.filter(c => !c.closed_at).map(c => ({ ...c, next: !c.report_14d_at ? ['14-day report', c.due_14d] : !c.ec_opinion_at ? ['EC opinion', c.due_ec] : null }));
+    const overdue = open.filter(c => (c.next && c.next[1] < today) || (c.followup_due && c.followup_due < today));
+    const values = [open.length, overdue.length, open.filter(c => c.next && c.next[1] === today).length, open.filter(c => !c.ec_opinion_at).length];
+    cards.forEach((a, i) => a.children[1].textContent = values[i]);
+    cards[1].children[2].textContent = 'Report or follow-up past due';
+    cards[2].children[2].textContent = 'Reports due today';
+    const badge = cards[2].querySelector('[role=status]');
+    if (badge) badge.textContent = fmt(now).replace(/ \d{4}$/, '');
+    const head = [...document.querySelectorAll('main header p')].find(p => p.textContent.includes('Pharmacovigilance'));
+    if (head) head.textContent = `Pharmacovigilance & Clinical Trial Operations · ${fmt(now)}`;
+    const next = open.filter(c => c.next).sort((a, b) => a.next[1].localeCompare(b.next[1])).slice(0, 3);
+    const template = list.querySelector('li');
+    list.replaceChildren(...next.map(c => {
+      const li = template.cloneNode(true), text = li.querySelector('div div');
+      text.children[0].textContent = `${c.case_id} · ${c.next[0]}`;
+      text.children[1].textContent = `Due ${fmt(c.next[1])} · ${c.site}`;
+      li.querySelector('[role=status]').textContent = c.next[1] < today ? 'Overdue' : c.next[1] === today ? 'Due today' : 'Pending';
+      li.style.cursor = 'pointer';
+      li.onclick = () => location.href = 'sae_case.html?id=' + encodeURIComponent(c.case_id);
+      return li;
+    }));
+    return;
+  }
   const body = document.querySelector('main tbody');
   const { data, error } = await supabase.createClient(URL_, KEY)
     .from('safety_queue').select('*').order('case_id', { ascending: false });
