@@ -241,6 +241,7 @@ async function caseActions(main, c, when) {
       const [protocol, site, participant, term, onset, aware, serious, severity, drug, causality, action, outcome, narrative] = fields.map(text);
       const at = parse(aware);
       if (!at || !parse(onset)) return note.textContent = 'Enter both dates as DD/MM/YYYY HH:MM, not in the future.';
+      if (parse(onset) > at) return note.textContent = 'Onset cannot be later than the awareness time.';
       if (!drug || !term) return note.textContent = 'Enter the suspect drug and event term.';
       b.disabled = true; note.textContent = 'Saving…';
       const { data, error } = await sb.from('sae_cases').insert({
