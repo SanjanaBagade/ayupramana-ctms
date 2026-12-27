@@ -192,6 +192,34 @@ async function auditPage() {
     return caseActions(main, c, when);
   }
   if (location.pathname.includes('dashboard')) {
+    const live = supabase.createClient(URL_, KEY);
+    let timer;
+    live.channel('sae-live').on('postgres_changes', { event:'*', schema:'public', table:'sae_cases' }, () => {
+      clearTimeout(timer); timer = setTimeout(() => location.reload(), 800);
+    }).subscribe();
+    (async () => {
+      const { data: { session } } = await live.auth.getSession();
+      if (!session) return;
+      const { data: me } = await live.from('profiles').select('full_name, role').eq('id', session.user.id).maybeSingle();
+      const { data: cases, error } = await live.from('sae_cases').select('report_24h_at, report_14d_at, pi_signed_at, ec_opinion_at, closed_at');
+      if (!me || error) return;
+      const open = cases.filter(c => !c.closed_at);
+      const count = f => open.filter(f).length;
+      const kpis = {
+        coordinator: [['24-hour reports not sent', count(c => !c.report_24h_at)], ['Open cases to follow up', open.length]],
+        pi: [['Awaiting your sign-off', count(c => c.report_24h_at && !c.pi_signed_at)], ['24-hour reports not sent', count(c => !c.report_24h_at)]],
+        pv: [['14-day reports to send', count(c => c.pi_signed_at && !c.report_14d_at)], ['EC opinions awaited', count(c => c.report_14d_at && !c.ec_opinion_at)]]
+      }[me.role];
+      if (!kpis) return;
+      const box = document.createElement('section');
+      box.className = 'bg-surface rounded p-gutter-lg shadow-sm';
+      box.style.marginBottom = '16px';
+      const h = document.createElement('h2');
+      h.textContent = `Your tasks · ${me.full_name}`;
+      h.style.fontWeight = '700';
+      box.append(h, ...kpis.map(([label, n]) => { const p = document.createElement('p'); p.textContent = `${label}: ${n}`; return p; }));
+      document.querySelector('main section').before(box);
+    })();
     const { data, error } = await supabase.createClient(URL_, KEY).from('safety_queue').select('*');
     const cards = [...document.querySelectorAll('main section:first-of-type article')];
     const list = [...document.querySelectorAll('main h2')].find(h => h.textContent.includes('deadlines')).closest('section').querySelector('ul');
