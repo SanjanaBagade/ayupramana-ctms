@@ -2,6 +2,25 @@
 const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_fY2r24cv6WGJBuyEF4SUIA_A79tUxDM';
 (async () => {
   if (!URL_ || !KEY || !window.supabase) return;
+  const id = new URLSearchParams(location.search).get('id');
+  if (location.pathname.includes('sae_case')) {
+    if (!id || id === 'SAE-2026-0142') return;
+    const main = document.querySelector('main').firstElementChild;
+    const show = html => { while (main.children.length > 1) main.lastElementChild.remove(); main.insertAdjacentHTML('beforeend', html); };
+    show('<p>Loading case…</p>');
+    const { data: c, error } = await supabase.createClient(URL_, KEY).from('safety_queue').select('*').eq('case_id', id).maybeSingle();
+    if (error) return show('<p>Could not load this case. Refresh to try again.</p>');
+    if (!c) return show('<p>No case found with this ID. <a href="safety.html">Back to Safety</a></p>');
+    const esc = v => String(v).replace(/[&<>"]/g, x => `&#${x.charCodeAt(0)};`);
+    const when = d => d ? new Date(d).toLocaleString('en-GB', { dateStyle:'medium', timeStyle:'short', timeZone:'Asia/Kolkata' }) : 'Not yet';
+    const day = d => new Date(d).toLocaleDateString('en-GB', { dateStyle:'medium', timeZone:'Asia/Kolkata' });
+    const card = (title, items) => `<section class="bg-surface rounded p-gutter-lg shadow-sm" style="margin-top:16px"><h2 style="font-weight:600;margin-bottom:12px">${title}</h2><dl style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">${items.map(([k, v]) => `<div><dt style="font-size:12px;opacity:.7">${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></section>`;
+    document.title = c.case_id;
+    return show(`<h1 style="font-size:32px;font-weight:700">${esc(c.case_id)}</h1>`
+      + card('Case', [['Site', c.site], ['Suspect drug', c.drug], ['Seriousness', c.seriousness], ['Awareness', when(c.awareness_at)], ['Status', c.closed_at ? 'Closed' : 'Open']])
+      + card('Reporting timeline', [['24-hour report', when(c.report_24h_at)], ['14-day report', when(c.report_14d_at)], ['14-day due', day(c.due_14d)], ['EC opinion', when(c.ec_opinion_at)], ['EC opinion due', day(c.due_ec)], ['Closed', when(c.closed_at)]])
+      + '<p style="margin-top:16px"><a href="safety.html">← Back to Safety</a></p>');
+  }
   const body = document.querySelector('main tbody');
   const { data, error } = await supabase.createClient(URL_, KEY)
     .from('safety_queue').select('*').order('case_id', { ascending: false });
@@ -17,10 +36,8 @@ const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_f
       : c.followup_due && c.followup_due < today ? 'Follow-up overdue'
       : next && next[1] === today ? 'Due today' : 'On track';
     const tr = document.createElement('tr');
-    if (c.case_id === 'SAE-2026-0142') {
-      tr.className = 'hover:bg-surface-subtle cursor-pointer';
-      tr.onclick = () => location.href = 'sae_case.html';
-    }
+    tr.className = 'hover:bg-surface-subtle cursor-pointer';
+    tr.onclick = () => location.href = 'sae_case.html?id=' + encodeURIComponent(c.case_id);
     [c.case_id, c.site, c.drug, day(c.awareness_at), next ? `${next[0]} ${day(next[1])}` : 'none', status].forEach(v => {
       const td = tr.insertCell();
       td.className = 'px-3 py-gutter-md whitespace-nowrap' + (v.includes('verdue') ? ' text-overdue' : '');
