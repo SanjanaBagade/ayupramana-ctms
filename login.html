@@ -32,6 +32,10 @@
 const sb = supabase.createClient(URL_, KEY);
 const $ = id => document.getElementById(id);
 const roles = {
+  monitor: ['Monitor', 'Read-only across sites.'],
+  ec: ['Ethics Committee', 'Sees safety and ethics submissions only. No trial or participant registry.'],
+  admin: ['Administrator', 'Read-only records and the audit trail.'],
+  regulator: ['Regulator', 'Read-only inspection of records.'],
   guest: ['Guest', 'Can view the demo, but not change anything.'],
   pi: ['Principal Investigator', 'Can create and edit SAE reports.'],
   coordinator: ['Study Coordinator', 'Can create SAE reports, but not edit them.'],

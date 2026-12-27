@@ -161,6 +161,9 @@ async function auditPage() {
   document.documentElement.style.visibility = 'hidden';
   const { data: auth } = await supabase.createClient(URL_, KEY).auth.getSession();
   if (!auth.session) return location.replace('login.html');
+  const gate = supabase.createClient(URL_, KEY);
+  const { data: who } = await gate.from('profiles').select('role').eq('id', auth.session.user.id).maybeSingle();
+  if (who && who.role === 'ec' && /participants|trials|trial_|dashboard|audit|new_sae/.test(location.pathname)) return location.replace('ethics.html');
   document.documentElement.style.visibility = '';
   const side = document.querySelector('aside nav') || document.querySelector('aside') || document.querySelector('nav');
   if (side) {
@@ -212,7 +215,10 @@ async function auditPage() {
       const kpis = {
         coordinator: [['24-hour reports not sent', count(c => !c.report_24h_at)], ['Open cases to follow up', open.length]],
         pi: [['Awaiting your sign-off', count(c => c.report_24h_at && !c.pi_signed_at)], ['24-hour reports not sent', count(c => !c.report_24h_at)]],
-        pv: [['14-day reports to send', count(c => c.pi_signed_at && !c.report_14d_at)], ['EC opinions awaited', count(c => c.report_14d_at && !c.ec_opinion_at)]]
+        pv: [['14-day reports to send', count(c => c.pi_signed_at && !c.report_14d_at)], ['EC opinions awaited', count(c => c.report_14d_at && !c.ec_opinion_at)]],
+        monitor: [['24-hour reports not sent', count(c => !c.report_24h_at)], ['Open cases to monitor', open.length]],
+        regulator: [['Open cases', open.length], ['Closed cases', cases.length - open.length]],
+        admin: [['Open cases', open.length], ['Total cases on record', cases.length]]
       }[me.role];
       if (!kpis) return;
       const box = document.createElement('section');
