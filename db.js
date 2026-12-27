@@ -52,6 +52,62 @@ const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_f
     }));
     return;
   }
+  const page = location.pathname.includes('ethics') ? 'ethics' : location.pathname.includes('reports') ? 'reports' : '';
+  if (page) {
+    const tbody = document.querySelector('main tbody');
+    const { data, error } = await supabase.createClient(URL_, KEY).from('safety_queue').select('*').order('case_id', { ascending: false });
+    if (error) { tbody.innerHTML = '<tr><td colspan="5">Could not load cases. Refresh to try again.</td></tr>'; return; }
+    const tz = 'Asia/Kolkata';
+    const iso = d => new Date(d).toLocaleDateString('en-CA', { timeZone: tz });
+    const fmt = d => new Date(d).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric', timeZone: tz });
+    const today = iso(new Date());
+    const leaf = el => { while (el.firstElementChild) el = el.firstElementChild; return el; };
+    const template = tbody.rows[0].cloneNode(true);
+    const badges = {};
+    [...tbody.rows].forEach(r => { const c = r.cells[r.cells.length - 1]; badges[c.textContent.trim()] = c.innerHTML; });
+    const row = (id, values, status) => {
+      const tr = template.cloneNode(true);
+      values.forEach((v, i) => leaf(tr.cells[i]).textContent = v);
+      const last = tr.cells[tr.cells.length - 1];
+      last.innerHTML = badges[status] || badges.Pending || Object.values(badges)[0];
+      leaf(last).textContent = status;
+      if (status === 'Opinion received') leaf(last).style.cssText = 'background:#dcf2e3;color:#146c37';
+      tr.style.cursor = 'pointer';
+      tr.onclick = () => location.href = 'sae_case.html?id=' + encodeURIComponent(id);
+      return tr;
+    };
+    const retext = (re, str) => {
+      const w = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+      while (w.nextNode()) w.currentNode.nodeValue = w.currentNode.nodeValue.replace(re, str);
+    };
+    if (page === 'ethics') {
+      const list = data.filter(c => !c.closed_at);
+      tbody.replaceChildren(...list.map(c => row(c.case_id, [c.case_id, c.site, fmt(c.awareness_at), fmt(c.due_ec)],
+        c.ec_opinion_at ? 'Opinion received' : c.due_ec < today ? 'Overdue' : 'Pending')));
+      retext(/\d+ pending/, `${list.filter(c => !c.ec_opinion_at).length} pending`);
+      retext(/Showing \d+ of \d+ cases/, `Showing ${list.length} of ${list.length} cases`);
+    } else {
+      const soon = iso(Date.now() + 14 * 864e5);
+      const reports = [
+        ['24-hour', c => iso(new Date(c.awareness_at).getTime() + 864e5), 'report_24h_at', c => new Date(c.awareness_at).getTime() + 864e5],
+        ['14-day', c => c.due_14d, 'report_14d_at'],
+        ['30-day EC', c => c.due_ec, 'ec_opinion_at']
+      ].flatMap(([type, dueOf, field, deadline]) => data.map(c => {
+        const due = dueOf(c), sent = c[field];
+        const late = sent && (deadline ? new Date(sent).getTime() > deadline(c) : iso(sent) > due);
+        const status = sent ? (late ? 'Late' : 'On time') : due < today ? 'Overdue' : due <= soon ? 'Due' : 'Pending';
+        return { id: c.case_id, values: [c.case_id, type, fmt(due), sent ? fmt(sent) : '—'], status };
+      }));
+      badges.Late = badges.Overdue;
+      tbody.replaceChildren(...reports.map(r => row(r.id, r.values, r.status)));
+      [['on time', ['On time']], ['due', ['Due']], ['overdue', ['Overdue', 'Late']], ['pending', ['Pending']]].forEach(([label, match]) => {
+        const span = [...document.querySelectorAll('main span')].find(s => !s.closest('table') && s.textContent.trim().toLowerCase() === label && s.nextElementSibling);
+        if (span) span.nextElementSibling.textContent = reports.filter(r => match.includes(r.status)).length;
+      });
+      retext(/Showing \d+ of \d+ reports/, `Showing ${reports.length} of ${reports.length} reports`);
+    }
+    return;
+  }
   const body = document.querySelector('main tbody');
   const { data, error } = await supabase.createClient(URL_, KEY)
     .from('safety_queue').select('*').order('case_id', { ascending: false });
