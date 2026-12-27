@@ -229,8 +229,7 @@ async function caseActions(main, c, when) {
     buttons[0].parentElement.after(note);
     const text = el => el.tagName === 'SELECT' ? el.options[el.selectedIndex].text.trim() : el.value.trim();
     const parse = v => {
-      const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/);
-      const d = m && new Date(`${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}:00+05:30`);
+      const d = v && new Date(`${v}:00+05:30`);
       return d && !isNaN(d) && d <= new Date() ? d : null;
     };
     buttons.forEach(b => b.onclick = async e => {
@@ -240,14 +239,14 @@ async function caseActions(main, c, when) {
       if (!session) return note.innerHTML = 'Please <a href="login.html" style="text-decoration:underline">sign in</a> to submit a case.';
       const [protocol, site, participant, term, onset, aware, serious, severity, drug, causality, action, outcome, narrative] = fields.map(text);
       const at = parse(aware);
-      if (!at || !parse(onset)) return note.textContent = 'Enter both dates as DD/MM/YYYY HH:MM, not in the future.';
+      if (!at || !parse(onset)) return note.textContent = 'Pick a date and time for both fields, not in the future.';
       if (parse(onset) > at) return note.textContent = 'Onset cannot be later than the awareness time.';
       if (!drug || !term) return note.textContent = 'Enter the suspect drug and event term.';
       b.disabled = true; note.textContent = 'Saving…';
       const { data, error } = await sb.from('sae_cases').insert({
         site: site.split(',').pop().trim(), drug, awareness_at: at.toISOString(),
         seriousness: /life/i.test(serious) ? 'life-threatening' : /hospital/i.test(serious) ? 'hospitalisation' : 'medically-important',
-        details: { Protocol: protocol, 'Participant ID': participant, 'Event term': term, Onset: onset, Severity: severity, Causality: causality, 'Action taken': action, Outcome: outcome, Narrative: narrative }
+        details: { Protocol: protocol, 'Participant ID': participant, 'Event term': term, Onset: onset.replace(/(\d+)-(\d+)-(\d+)T/, '$3/$2/$1 '), Severity: severity, Causality: causality, 'Action taken': action, Outcome: outcome, Narrative: narrative }
       }).select('case_id').single();
       if (error) { b.disabled = false; return note.textContent = 'Not saved: ' + error.message; }
       location.href = 'sae_case.html?id=' + data.case_id;
