@@ -326,6 +326,24 @@ async function auditPage() {
       const d = v && new Date(`${v}:00+05:30`);
       return d && !isNaN(d) && d <= new Date() ? d : null;
     };
+    const DRUGS = { 'AYU-CT-02': 'Ashwagandha root extract', 'AYU-CT-04': 'Moringa oleifera 500 mg tablet', 'AYU-CT-05': 'Guduchi', 'AYU-CT-06': 'Brahmi' };
+    const codeOf = v => (v.match(/AYU-CT-\d\d/) || [''])[0];
+    fields[0].addEventListener('change', () => {
+      fields[8].value = DRUGS[codeOf(text(fields[0]))] || '';
+      fields[2].value = '';
+      note.textContent = 'Protocol changed: enter a participant ID from this trial.';
+    });
+    const mismatch = async (protocol, participant, drug) => {
+      const code = codeOf(protocol);
+      if (!DRUGS[code]) return 'Choose a protocol.';
+      if (!drug.toLowerCase().includes(DRUGS[code].split(' ')[0].toLowerCase())) return `The suspect drug for ${code} is ${DRUGS[code]}.`;
+      const prefix = code.replace('-CT-', '') + '-';
+      if (!participant.startsWith(prefix)) return `Participant IDs for ${code} start with ${prefix}`;
+      const { data, error } = await sb.from('participants').select('participant_id').eq('protocol_id', code);
+      if (error) return 'Could not check the participant. Try again.';
+      if (data.length && !data.some(p => p.participant_id === participant)) return `${participant} is not registered in ${code}.`;
+      return '';
+    };
     buttons.forEach(b => b.onclick = async e => {
       e.preventDefault();
       if (!b.textContent.includes('Submit')) return note.textContent = 'Drafts are not saved yet. Use Submit to save the case.';
@@ -336,6 +354,8 @@ async function auditPage() {
       if (!at || !parse(onset)) return note.textContent = 'Pick a date and time for both fields, not in the future.';
       if (parse(onset) > at) return note.textContent = 'Onset cannot be later than the awareness time.';
       if (!drug || !term) return note.textContent = 'Enter the suspect drug and event term.';
+      const problem = await mismatch(protocol, participant, drug);
+      if (problem) return note.textContent = problem;
       b.disabled = true; note.textContent = 'Saving…';
       const { data, error } = await sb.from('sae_cases').insert({
         site: site.split(',').pop().trim(), drug, awareness_at: at.toISOString(),
