@@ -310,6 +310,8 @@ async function auditPage() {
       }
       return tr;
     }));
+    const walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) walk.currentNode.nodeValue = walk.currentNode.nodeValue.replace(/Showing \d+ of \d+ (studies|participants)/, (m, w) => w === 'studies' ? `Showing ${data.length} of ${data.length} studies` : m);
     return;
   }
   if (location.pathname.includes('new_sae')) {
