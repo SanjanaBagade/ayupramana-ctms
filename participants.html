@@ -456,4 +456,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
 
+<dialog id="pt" style="border:0;border-radius:10px;padding:24px;width:min(420px,90vw);color:#0f2a3d;background:#fff"></dialog>
+<script>
+const dlg=document.getElementById('pt'), table=document.querySelector('main table');
+const heads=[...table.tHead.querySelectorAll('th')].map(h=>h.textContent.trim());
+[...table.tBodies[0].rows].forEach(row=>{
+  row.style.cursor='pointer'; row.tabIndex=0;
+  const open=()=>{
+    const v=[...row.cells].map(c=>c.textContent.trim());
+    const el=(tag,text,css='')=>{const e=document.createElement(tag);e.textContent=text;e.style.cssText=css;return e;};
+    const link=(text,href)=>{const a=el('a',text,'display:block;margin-top:10px;font-weight:600;text-decoration:underline');a.href=href;return a;};
+    const close=el('button','Close','margin-top:16px;font-weight:700');close.onclick=()=>dlg.close();
+    dlg.replaceChildren(el('h2',v[0],'font-size:20px;font-weight:700;margin-bottom:12px'),
+      ...v.slice(1).map((x,i)=>el('p',heads[i+1]+': '+x,'margin:6px 0')),
+      link('Open trial '+v[1],'trial_'+v[1]+'.html'),
+      ...(v[0]==='AYU04-04-018'?[link('Open safety case SAE-2026-0142','sae_case.html')]:[]),
+      close);
+    dlg.showModal();
+  };
+  row.onclick=open;
+  row.onkeydown=e=>{if(e.key==='Enter')open();};
+});
+</script>
 </body></html>
