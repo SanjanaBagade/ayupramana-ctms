@@ -31,6 +31,7 @@ const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_f
     return show(`<h1 style="font-size:32px;font-weight:700">${esc(c.case_id)}</h1>`
       + card('Case', [['Site', c.site], ['Suspect drug', c.drug], ['Seriousness', c.seriousness], ['Awareness', when(c.awareness_at)], ['Status', c.closed_at ? 'Closed' : 'Open']])
       + card('Reporting timeline', [['24-hour report', when(c.report_24h_at)], ['14-day report', when(c.report_14d_at)], ['14-day due', day(c.due_14d)], ['EC opinion', when(c.ec_opinion_at)], ['EC opinion due', day(c.due_ec)], ['Closed', when(c.closed_at)]])
+      + (c.details ? card('Report details', Object.entries(c.details)) : '')
       + '<p style="margin-top:16px"><a href="safety.html">← Back to Safety</a></p>');
   }
   if (location.pathname.includes('dashboard')) {
@@ -152,6 +153,41 @@ const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_f
       }
       return tr;
     }));
+    return;
+  }
+  if (location.pathname.includes('new_sae')) {
+    const sb = supabase.createClient(URL_, KEY);
+    const main = document.querySelector('main');
+    const fields = [...main.querySelectorAll('input, select, textarea')];
+    const note = document.createElement('p');
+    note.setAttribute('role', 'status');
+    note.style.cssText = 'margin-top:12px;font-weight:600';
+    const buttons = [...main.querySelectorAll('button')];
+    buttons[0].parentElement.after(note);
+    const text = el => el.tagName === 'SELECT' ? el.options[el.selectedIndex].text.trim() : el.value.trim();
+    const parse = v => {
+      const m = v.match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})$/);
+      const d = m && new Date(`${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}:00+05:30`);
+      return d && !isNaN(d) && d <= new Date() ? d : null;
+    };
+    buttons.forEach(b => b.onclick = async e => {
+      e.preventDefault();
+      if (!b.textContent.includes('Submit')) return note.textContent = 'Drafts are not saved yet. Use Submit to save the case.';
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return note.innerHTML = 'Please <a href="login.html" style="text-decoration:underline">sign in</a> to submit a case.';
+      const [protocol, site, participant, term, onset, aware, serious, severity, drug, causality, action, outcome, narrative] = fields.map(text);
+      const at = parse(aware);
+      if (!at || !parse(onset)) return note.textContent = 'Enter both dates as DD/MM/YYYY HH:MM, not in the future.';
+      if (!drug || !term) return note.textContent = 'Enter the suspect drug and event term.';
+      b.disabled = true; note.textContent = 'Saving…';
+      const { data, error } = await sb.from('sae_cases').insert({
+        site: site.split(',').pop().trim(), drug, awareness_at: at.toISOString(),
+        seriousness: /life/i.test(serious) ? 'life-threatening' : /hospital/i.test(serious) ? 'hospitalisation' : 'medically-important',
+        details: { Protocol: protocol, 'Participant ID': participant, 'Event term': term, Onset: onset, Severity: severity, Causality: causality, 'Action taken': action, Outcome: outcome, Narrative: narrative }
+      }).select('case_id').single();
+      if (error) { b.disabled = false; return note.textContent = 'Not saved: ' + error.message; }
+      location.href = 'sae_case.html?id=' + data.case_id;
+    });
     return;
   }
   const body = document.querySelector('main tbody');
