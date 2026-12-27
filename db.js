@@ -1,5 +1,18 @@
 // Paste your Supabase project URL and publishable (anon) key. Never the service_role key.
 const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_fY2r24cv6WGJBuyEF4SUIA_A79tUxDM';
+// The next reporting step for a case: [label, due date (IST), is it late?, due time]
+function nextStep(c, today) {
+  if (c.closed_at) return null;
+  const tz = 'Asia/Kolkata';
+  if (!c.report_24h_at) {
+    const due = new Date(new Date(c.awareness_at).getTime() + 864e5);
+    return ['24-hour report', due.toLocaleDateString('en-CA', { timeZone: tz }), Date.now() > due.getTime(),
+      due.toLocaleTimeString('en-GB', { hour:'2-digit', minute:'2-digit', timeZone: tz })];
+  }
+  if (!c.report_14d_at) return ['14-day report', c.due_14d, c.due_14d < today, ''];
+  if (!c.ec_opinion_at) return ['EC opinion', c.due_ec, c.due_ec < today, ''];
+  return null;
+}
 (async () => {
   if (!URL_ || !KEY || !window.supabase) return;
   if (location.pathname.includes('login')) return;
@@ -42,9 +55,9 @@ const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_f
     const now = new Date(), tz = 'Asia/Kolkata';
     const today = now.toLocaleDateString('en-CA', { timeZone: tz });
     const fmt = d => new Date(d).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric', timeZone: tz });
-    const open = data.filter(c => !c.closed_at).map(c => ({ ...c, next: !c.report_14d_at ? ['14-day report', c.due_14d] : !c.ec_opinion_at ? ['EC opinion', c.due_ec] : null }));
-    const overdue = open.filter(c => (c.next && c.next[1] < today) || (c.followup_due && c.followup_due < today));
-    const values = [open.length, overdue.length, open.filter(c => c.next && c.next[1] === today).length, open.filter(c => !c.ec_opinion_at).length];
+    const open = data.filter(c => !c.closed_at).map(c => ({ ...c, next: nextStep(c, today) }));
+    const overdue = open.filter(c => (c.next && c.next[2]) || (c.followup_due && c.followup_due < today));
+    const values = [open.length, overdue.length, open.filter(c => c.next && !c.next[2] && c.next[1] === today).length, open.filter(c => !c.ec_opinion_at).length];
     cards.forEach((a, i) => a.children[1].textContent = values[i]);
     cards[1].children[2].textContent = 'Report or follow-up past due';
     cards[2].children[2].textContent = 'Reports due today';
@@ -52,13 +65,13 @@ const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_f
     if (badge) badge.textContent = fmt(now).replace(/ \d{4}$/, '');
     const head = [...document.querySelectorAll('main header p')].find(p => p.textContent.includes('Pharmacovigilance'));
     if (head) head.textContent = `Pharmacovigilance & Clinical Trial Operations · ${fmt(now)}`;
-    const next = open.filter(c => c.next).sort((a, b) => a.next[1].localeCompare(b.next[1])).slice(0, 3);
+    const next = open.filter(c => c.next).sort((a, b) => (b.next[2] - a.next[2]) || a.next[1].localeCompare(b.next[1])).slice(0, 3);
     const template = list.querySelector('li');
     list.replaceChildren(...next.map(c => {
       const li = template.cloneNode(true), text = li.querySelector('div div');
       text.children[0].textContent = `${c.case_id} · ${c.next[0]}`;
-      text.children[1].textContent = `Due ${fmt(c.next[1])} · ${c.site}`;
-      li.querySelector('[role=status]').textContent = c.next[1] < today ? 'Overdue' : c.next[1] === today ? 'Due today' : 'Pending';
+      text.children[1].textContent = `Due ${fmt(c.next[1])}${c.next[3] ? ', ' + c.next[3] : ''} · ${c.site}`;
+      li.querySelector('[role=status]').textContent = c.next[2] ? 'Overdue' : c.next[1] === today ? 'Due today' : 'Pending';
       li.style.cursor = 'pointer';
       li.onclick = () => location.href = 'sae_case.html?id=' + encodeURIComponent(c.case_id);
       return li;
@@ -199,15 +212,15 @@ const URL_ = 'https://tacuyruhuqqinidjxpam.supabase.co', KEY = 'sb_publishable_f
   const day = d => new Date(d).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric', timeZone:'Asia/Kolkata' });
   const today = new Date().toLocaleDateString('en-CA', { timeZone:'Asia/Kolkata' });
   body.replaceChildren(...data.map(c => {
-    const next = c.closed_at ? null : !c.report_14d_at ? ['14-day', c.due_14d] : !c.ec_opinion_at ? ['EC', c.due_ec] : null;
+    const next = nextStep(c, today);
     const status = c.closed_at ? 'Closed'
-      : next && next[1] < today ? 'Report overdue'
+      : next && next[2] ? 'Report overdue'
       : c.followup_due && c.followup_due < today ? 'Follow-up overdue'
       : next && next[1] === today ? 'Due today' : 'On track';
     const tr = document.createElement('tr');
     tr.className = 'hover:bg-surface-subtle cursor-pointer';
     tr.onclick = () => location.href = 'sae_case.html?id=' + encodeURIComponent(c.case_id);
-    [c.case_id, c.site, c.drug, day(c.awareness_at), next ? `${next[0]} ${day(next[1])}` : 'none', status].forEach(v => {
+    [c.case_id, c.site, c.drug, day(c.awareness_at), next ? `${next[0]} ${day(next[1])}${next[3] ? ', ' + next[3] : ''}` : 'none', status].forEach(v => {
       const td = tr.insertCell();
       td.className = 'px-3 py-gutter-md whitespace-nowrap' + (v.includes('verdue') ? ' text-overdue' : '');
       td.textContent = v;
