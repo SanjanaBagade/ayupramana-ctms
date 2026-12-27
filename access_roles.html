@@ -246,7 +246,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               Role-based permissions · 7 roles · 14 users · last reviewed 20 Dec 2026
             </p>
           </div>
-          
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-navy text-on-navy hover:bg-navy-highlight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors duration-state-change ease-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">add</span>
+            <span class="font-label text-label-nav" data-design-text-token="label-nav">Invite user</span>
+          </button>
         </header>
 
         <!-- Summary Stat Strip -->
@@ -510,4 +513,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </div>
 
 
+<dialog id="invite" style="border:0;border-radius:10px;padding:24px;width:min(360px,90vw);color:#0f2a3d;background:#fff">
+  <form method="dialog" id="inv-form" style="display:grid;gap:12px">
+    <strong style="font-size:18px">Invite user</strong>
+    <label>Name<br><input id="inv-name" required style="width:100%"></label>
+    <label>Email<br><input type="email" required style="width:100%"></label>
+    <label>Role<br><select id="inv-role" style="width:100%"><option>Principal Investigator</option><option>Study Coordinator</option><option>Monitor</option><option>Ethics Committee</option><option>Pharmacovigilance</option><option>Administrator</option><option>Regulator</option></select></label>
+    <p style="margin:0;font-size:13px">Demo only: no email is sent and no account is created.</p>
+    <div style="display:flex;gap:16px;justify-content:flex-end">
+      <button type="button" onclick="invite.close()">Cancel</button>
+      <button type="submit" style="font-weight:700">Send invite</button>
+    </div>
+  </form>
+</dialog>
+<p id="inv-msg" role="status" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f2a3d;color:#fff;padding:10px 16px;border-radius:8px;z-index:50" hidden></p>
+<script>
+const invite=document.getElementById('invite'), form=document.getElementById('inv-form'), msg=document.getElementById('inv-msg');
+[...document.querySelectorAll('button')].find(b=>b.textContent.includes('Invite user')).onclick=()=>{form.reset();invite.showModal();};
+form.onsubmit=()=>{
+  msg.textContent=`Demo: ${document.getElementById('inv-name').value} would be invited as ${document.getElementById('inv-role').value}. Nothing was sent.`;
+  msg.hidden=false; setTimeout(()=>msg.hidden=true,5000);
+};
+</script>
 </body></html>
