@@ -22,6 +22,7 @@
     <button>Sign in</button>
     <button type="button" id="guest">View as guest</button>
     <button type="button" id="tryc">Try as Study Coordinator</button>
+    <button type="button" id="trypi">Try as Principal Investigator</button>
   </form>
   <div id="me" hidden><p id="who"></p><p id="can"></p><button id="out">Sign out</button></div>
   <p id="msg" role="status"></p>
@@ -70,6 +71,13 @@ $('tryc').onclick = async () => {
   const { error } = await sb.auth.signInWithPassword({ email: 'coordinator@ayupramana.demo', password: 'try-coordinator-2026' });
   if (error) $('msg').textContent = 'Demo sign-in is not available: ' + error.message;
   else location.href = 'new_sae.html';
+};
+$('trypi').onclick = async () => {
+  $('msg').textContent = 'Signing in…';
+  // Public on purpose. The database blocks this account from changing the sample cases.
+  const { error } = await sb.auth.signInWithPassword({ email: 'pi.demo@ayupramana.demo', password: 'try-pi-demo-2026' });
+  if (error) $('msg').textContent = 'Demo sign-in is not available: ' + error.message;
+  else location.href = 'safety.html';
 };
 $('out').onclick = async () => { await sb.auth.signOut(); $('pw').value = ''; render(); };
 render();
