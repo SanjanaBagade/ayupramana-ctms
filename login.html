@@ -21,6 +21,7 @@
     <label>Password<input id="pw" type="password" autocomplete="current-password" required></label>
     <button>Sign in</button>
     <button type="button" id="guest">View as guest</button>
+    <button type="button" id="tryc">Try as Study Coordinator</button>
   </form>
   <div id="me" hidden><p id="who"></p><p id="can"></p><button id="out">Sign out</button></div>
   <p id="msg" role="status"></p>
@@ -62,6 +63,13 @@ $('guest').onclick = async () => {
   const { error } = await sb.auth.signInWithPassword({ email: 'guest@ayupramana.demo', password: 'view-only-guest-2026' });
   if (error) $('msg').textContent = 'Guest access is not available: ' + error.message;
   else location.href = 'dashboard.html';
+};
+$('tryc').onclick = async () => {
+  $('msg').textContent = 'Signing in…';
+  // Public on purpose: a demo account on fictional data. It can create cases, not edit them.
+  const { error } = await sb.auth.signInWithPassword({ email: 'coordinator@ayupramana.demo', password: 'try-coordinator-2026' });
+  if (error) $('msg').textContent = 'Demo sign-in is not available: ' + error.message;
+  else location.href = 'new_sae.html';
 };
 $('out').onclick = async () => { await sb.auth.signOut(); $('pw').value = ''; render(); };
 render();

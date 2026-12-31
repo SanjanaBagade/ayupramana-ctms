@@ -157,6 +157,21 @@ async function auditPage() {
   subtitle.textContent = `${id || 'All cases'} · append-only record · ${rows.length} entries`;
 }
 (async () => {
+  // "Sign in" sidebar item, copied from an existing one so it looks the same.
+  document.querySelectorAll('a[href="audit_trail.html"]').forEach(link => {
+    const item = link.closest('li') || link, copy = item.cloneNode(true);
+    const a = copy.matches('a') ? copy : copy.querySelector('a');
+    a.href = 'login.html';
+    a.removeAttribute('aria-current');
+    const plain = [...document.querySelectorAll('a[href="access_roles.html"], a[href="reports.html"]')]
+      .find(x => !x.hasAttribute('aria-current') && !!x.closest('li') === !!link.closest('li') && x.className.includes('text-navy-muted') && x.parentElement.parentElement === item.parentElement);
+    if (plain) a.className = plain.className;
+    const spans = a.querySelectorAll('span');
+    if (spans.length > 1) { spans[0].textContent = 'login'; spans[spans.length - 1].textContent = 'Sign in'; }
+    else a.textContent = 'Sign in';
+    item.after(copy);
+  });
+  if (!/dashboard|trials|trial_|participants|safety|sae_case|new_sae|ethics|reports|audit_trail|login/.test(location.pathname)) return;
   if (!URL_ || !KEY || !window.supabase) return;
   if (location.pathname.includes('login')) return;
   document.documentElement.style.visibility = 'hidden';
@@ -166,17 +181,6 @@ async function auditPage() {
   const { data: who } = await gate.from('profiles').select('role').eq('id', auth.session.user.id).maybeSingle();
   if (who && who.role === 'ec' && /participants|trials|trial_|dashboard|audit|new_sae/.test(location.pathname)) return location.replace('ethics.html');
   document.documentElement.style.visibility = '';
-  const side = document.querySelector('aside nav') || document.querySelector('aside') || document.querySelector('nav');
-  if (side) {
-    const a = document.createElement('a');
-    a.href = 'login.html';
-    a.textContent = 'Sign in';
-    a.style.cssText = 'display:block;padding:10px 16px;font-weight:600;text-decoration:underline';
-    side.append(a);
-    supabase.createClient(URL_, KEY).auth.getSession().then(({ data }) => {
-      if (data.session) a.textContent = 'My account';
-    });
-  }
   const id = new URLSearchParams(location.search).get('id');
   if (location.pathname.includes('audit')) return auditPage();
   if (location.pathname.includes('sae_case')) {
