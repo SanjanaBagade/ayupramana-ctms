@@ -87,10 +87,11 @@ async function caseActions(main, c, when) {
     const b = add('button', label, 'margin:0 8px 8px 0;padding:10px 16px;border:1px solid;border-radius:6px;font-weight:600;cursor:pointer');
     b.type = 'button';
     b.onclick = async () => {
-      if (!window.confirm(label + '? This cannot be undone.')) return;
+      const reason = (window.prompt(label + '. This cannot be undone.\nWhy are you making this change? (Use fictional details only.)') || '').trim();
+      if (!reason) { note.textContent = 'Nothing changed: a reason is required.'; return; }
       b.disabled = true; note.textContent = 'Saving…';
       const { data, error } = await sb.from('sae_cases')
-        .update({ [field]: new Date().toISOString() }).eq('case_id', c.case_id).select('case_id');
+        .update({ [field]: new Date().toISOString(), change_reason: reason.slice(0, 300) }).eq('case_id', c.case_id).select('case_id');
       if (error || !data.length) {
         b.disabled = false;
         note.textContent = 'Not saved: ' + (error ? error.message : 'your role cannot edit this case.');
@@ -109,7 +110,7 @@ function auditLines(entry) {
   if (entry.action === 'INSERT') return [{ action:'Created', field:'Case', before:null, after:'New case' }];
   const before = entry.old_row || {}, after = entry.new_row || {};
   return Object.keys(after)
-    .filter(k => k !== 'pi_signed_by' && JSON.stringify(before[k]) !== JSON.stringify(after[k]))
+    .filter(k => k !== 'pi_signed_by' && k !== 'change_reason' && JSON.stringify(before[k]) !== JSON.stringify(after[k]))
     .map(k => ({ action:'Edited', field: labels[k] || k, before: before[k], after: after[k] }));
 }
 async function auditPage() {
@@ -139,7 +140,7 @@ async function auditPage() {
   if (!data.length) return message('No entries to show. Your account needs a role to read the log.');
   const rows = data.flatMap(e => auditLines(e).map(l => [
     when(e.at), e.case_id, e.user_name || (e.user_id ? 'User ' + e.user_id.slice(0, 8) : 'SQL Editor'),
-    roles[e.user_role] || e.user_role || 'Not recorded', l.action, l.field, show(l.before), show(l.after), '—'
+    roles[e.user_role] || e.user_role || 'Not recorded', l.action, l.field, show(l.before), show(l.after), (l.action === 'Edited' && e.new_row && e.new_row.change_reason) || '—'
   ]));
   tbody.replaceChildren(...rows.map(values => {
     const tr = document.createElement('tr');
