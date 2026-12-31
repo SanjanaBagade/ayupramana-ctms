@@ -166,6 +166,18 @@ async function auditPage() {
   const { data: who } = await gate.from('profiles').select('role').eq('id', auth.session.user.id).maybeSingle();
   if (who && who.role === 'ec' && /participants|trials|trial_|dashboard|audit|new_sae/.test(location.pathname)) return location.replace('ethics.html');
   document.documentElement.style.visibility = '';
+  const trial = (location.pathname.match(/trial_([A-Z]+-CT-\d\d)/) || [])[1];
+  if (trial) {
+    const { data, error } = await gate.from('sae_cases').select('drug, details, closed_at');
+    const byDrug = d => /moringa|ayu-004/i.test(d) ? 'AYU-CT-04' : /ashwagandha/i.test(d) ? 'AYU-CT-02' : /guduchi/i.test(d) ? 'AYU-CT-05' : /brahmi/i.test(d) ? 'AYU-CT-06' : '';
+    const n = error ? '–' : data.filter(c => !c.closed_at && (((c.details && c.details.Protocol) || '').match(/[A-Z]+-CT-\d\d/)?.[0] || byDrug(c.drug)) === trial).length;
+    const main = document.querySelector('main');
+    const label = [...main.querySelectorAll('*')].find(e => !e.children.length && e.textContent.trim() === 'Open safety cases');
+    if (label && label.nextElementSibling) label.nextElementSibling.textContent = n;
+    const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) walk.currentNode.nodeValue = walk.currentNode.nodeValue.replace(/\d+ open safety cases? linked/, `${n} open safety case${n === 1 ? '' : 's'} linked`);
+    return;
+  }
   const side = document.querySelector('aside nav') || document.querySelector('aside') || document.querySelector('nav');
   if (side) {
     const a = document.createElement('a');
