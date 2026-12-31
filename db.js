@@ -116,7 +116,7 @@ function auditLines(entry) {
 async function auditPage() {
   const tz = 'Asia/Kolkata';
   const when = d => new Date(d).toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', timeZone: tz });
-  const show = v => v == null ? '—' : typeof v === 'object' ? JSON.stringify(v)
+  const show = v => v == null ? '—' : typeof v === 'object' ? Object.entries(v).map(([k, x]) => `${k}: ${x}`).join('\n')
     : /^\d{4}-\d\d-\d\dT/.test(v) ? when(v) : String(v);
   const roles = { pi:'Principal Investigator', coordinator:'Study Coordinator', pv:'Pharmacovigilance' };
   const main = document.querySelector('main'), tbody = main.querySelector('tbody');
@@ -147,6 +147,7 @@ async function auditPage() {
     values.forEach(v => {
       const td = tr.insertCell();
       td.className = 'px-3 py-gutter-md font-body text-body-md align-top';
+      td.style.whiteSpace = 'pre-line';
       td.textContent = v;
     });
     return tr;
