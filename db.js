@@ -166,18 +166,6 @@ async function auditPage() {
   const { data: who } = await gate.from('profiles').select('role').eq('id', auth.session.user.id).maybeSingle();
   if (who && who.role === 'ec' && /participants|trials|trial_|dashboard|audit|new_sae/.test(location.pathname)) return location.replace('ethics.html');
   document.documentElement.style.visibility = '';
-  const trial = (location.pathname.match(/trial_([A-Z]+-CT-\d\d)/) || [])[1];
-  if (trial) {
-    const { data, error } = await gate.from('sae_cases').select('drug, details, closed_at');
-    const byDrug = d => /moringa|ayu-004/i.test(d) ? 'AYU-CT-04' : /ashwagandha/i.test(d) ? 'AYU-CT-02' : /guduchi/i.test(d) ? 'AYU-CT-05' : /brahmi/i.test(d) ? 'AYU-CT-06' : '';
-    const n = error ? '–' : data.filter(c => !c.closed_at && (((c.details && c.details.Protocol) || '').match(/[A-Z]+-CT-\d\d/)?.[0] || byDrug(c.drug)) === trial).length;
-    const main = document.querySelector('main');
-    const label = [...main.querySelectorAll('*')].find(e => !e.children.length && e.textContent.trim() === 'Open safety cases');
-    if (label && label.nextElementSibling) label.nextElementSibling.textContent = n;
-    const walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
-    while (walk.nextNode()) walk.currentNode.nodeValue = walk.currentNode.nodeValue.replace(/\d+ open safety cases? linked/, `${n} open safety case${n === 1 ? '' : 's'} linked`);
-    return;
-  }
   const side = document.querySelector('aside nav') || document.querySelector('aside') || document.querySelector('nav');
   if (side) {
     const a = document.createElement('a');
@@ -192,11 +180,11 @@ async function auditPage() {
   const id = new URLSearchParams(location.search).get('id');
   if (location.pathname.includes('audit')) return auditPage();
   if (location.pathname.includes('sae_case')) {
-    if (!id || id === 'SAE-2026-0142') return;
+    const caseId = id || 'SAE-2026-0142';
     const main = document.querySelector('main').firstElementChild;
     const show = html => { while (main.children.length > 1) main.lastElementChild.remove(); main.insertAdjacentHTML('beforeend', html); };
     show('<p>Loading case…</p>');
-    const { data: c, error } = await supabase.createClient(URL_, KEY).from('safety_queue').select('*').eq('case_id', id).maybeSingle();
+    const { data: c, error } = await supabase.createClient(URL_, KEY).from('safety_queue').select('*').eq('case_id', caseId).maybeSingle();
     if (error) return show('<p>Could not load this case. Refresh to try again.</p>');
     if (!c) return show('<p>No case found with this ID. <a href="safety.html">Back to Safety</a></p>');
     const esc = v => String(v).replace(/[&<>"]/g, x => `&#${x.charCodeAt(0)};`);
@@ -316,7 +304,7 @@ async function auditPage() {
       ].flatMap(([type, dueOf, field, deadline]) => data.map(c => {
         const due = dueOf(c), sent = c[field];
         const late = sent && (deadline ? new Date(sent).getTime() > deadline(c) : iso(sent) > due);
-        const status = sent ? (late ? 'Late' : 'On time') : due < today ? 'Overdue' : due <= soon ? 'Due' : 'Pending';
+        const status = sent ? (late ? 'Late' : 'On time') : (deadline ? Date.now() > deadline(c) : due < today) ? 'Overdue' : due <= soon ? 'Due' : 'Pending';
         return { id: c.case_id, values: [c.case_id, type, fmt(due), sent ? fmt(sent) : '—'], status };
       }));
       badges.Late = badges.Overdue;
@@ -362,7 +350,7 @@ async function auditPage() {
       return tr;
     }));
     const walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
-    while (walk.nextNode()) walk.currentNode.nodeValue = walk.currentNode.nodeValue.replace(/Showing \d+ of \d+ (studies|participants)/, (m, w) => w === 'studies' ? `Showing ${data.length} of ${data.length} studies` : m);
+    while (walk.nextNode()) walk.currentNode.nodeValue = walk.currentNode.nodeValue.replace(/Showing \d+ of \d+ (studies|participants)/, (m, w) => w === 'studies' ? `Showing ${data.length} of ${data.length} studies` : `Showing ${data.length} of 69 participants`);
     return;
   }
   if (location.pathname.includes('new_sae')) {
@@ -394,7 +382,7 @@ async function auditPage() {
       if (!participant.startsWith(prefix)) return `Participant IDs for ${code} start with ${prefix}`;
       const { data, error } = await sb.from('participants').select('participant_id').eq('protocol_id', code);
       if (error) return 'Could not check the participant. Try again.';
-      if (data.length && !data.some(p => p.participant_id === participant)) return `${participant} is not registered in ${code}.`;
+      if (!data.some(p => p.participant_id === participant)) return `${participant} is not registered in ${code}.`;
       return '';
     };
     buttons.forEach(b => b.onclick = async e => {
@@ -412,7 +400,7 @@ async function auditPage() {
       b.disabled = true; note.textContent = 'Saving…';
       const { data, error } = await sb.from('sae_cases').insert({
         site: site.split(',').pop().trim(), drug, awareness_at: at.toISOString(),
-        seriousness: /life/i.test(serious) ? 'life-threatening' : /hospital/i.test(serious) ? 'hospitalisation' : 'medically-important',
+        seriousness: fields[6].value,
         details: { Protocol: protocol, 'Participant ID': participant, 'Event term': term, Onset: onset.replace(/(\d+)-(\d+)-(\d+)T/, '$3/$2/$1 '), Severity: severity, Causality: causality, 'Action taken': action, Outcome: outcome, Narrative: narrative }
       }).select('case_id').single();
       if (error) { b.disabled = false; return note.textContent = 'Not saved: ' + error.message; }
@@ -441,10 +429,10 @@ async function auditPage() {
       const study = ((d.Protocol || '').match(/[A-Z]+-CT-\d\d/) || [''])[0];
       seq[id] = (seq[id] || 0) + 1;
       return [study, 'AE', `${study}-${id}`, seq[id], d['Event term'], up(d.Severity), 'Y',
-        c.seriousness === 'hospitalisation' ? 'Y' : 'N', c.seriousness === 'life-threatening' ? 'Y' : 'N', c.seriousness === 'medically-important' ? 'Y' : 'N',
+        c.seriousness === 'death' ? 'Y' : 'N', c.seriousness === 'disability' ? 'Y' : 'N', c.seriousness === 'hospitalisation' ? 'Y' : 'N', c.seriousness === 'life-threatening' ? 'Y' : 'N', c.seriousness === 'medically-important' ? 'Y' : 'N',
         up(d.Causality), up(d['Action taken']), pick(d.Outcome, ['RECOVERED/RESOLVED', 'RECOVERING/RESOLVING', 'NOT RECOVERED/NOT RESOLVED', 'FATAL', 'UNKNOWN']), iso(d.Onset)];
     });
-    const head = ['STUDYID','DOMAIN','USUBJID','AESEQ','AETERM','AESEV','AESER','AESHOSP','AESLIFE','AESMIE','AEREL','AEACN','AEOUT','AESTDTC'];
+    const head = ['STUDYID','DOMAIN','USUBJID','AESEQ','AETERM','AESEV','AESER','AESDTH','AESDISAB','AESHOSP','AESLIFE','AESMIE','AEREL','AEACN','AEOUT','AESTDTC'];
     const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([[head, ...rows].map(r => r.map(cell).join(',')).join('\r\n')], { type:'text/csv' }));
@@ -453,6 +441,10 @@ async function auditPage() {
   };
   const day = d => new Date(d).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric', timeZone:'Asia/Kolkata' });
   const today = new Date().toLocaleDateString('en-CA', { timeZone:'Asia/Kolkata' });
+  const seriousSelect = document.querySelectorAll('main select')[1];
+  [['death', 'Death'], ['disability', 'Disability']].forEach(([v, label]) => {
+    if (seriousSelect && ![...seriousSelect.options].some(o => o.value === v)) seriousSelect.add(new Option(label, v));
+  });
   body.replaceChildren(...data.map(c => {
     const next = nextStep(c, today);
     const status = c.closed_at ? 'Closed'
