@@ -157,21 +157,56 @@ async function auditPage() {
   stats[2].textContent = rows.length;
   subtitle.textContent = `${id || 'All cases'} · append-only record · ${rows.length} entries`;
 }
-(async () => {
-  // "Sign in" sidebar item, copied from an existing one so it looks the same.
+// The sidebar's account item. It shows "Sign in" only when there is no session, and a
+// working "Sign out" when there is one. Copied from an existing nav item so it looks the same.
+function storedSession() {
+  try { return Object.keys(localStorage).some(k => /^sb-.*-auth-token/.test(k) && !!localStorage.getItem(k)); } catch (e) { return false; }
+}
+function sidebarAuth(signedIn) {
+  const clearStoredSession = () => {
+    try { Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  };
   document.querySelectorAll('a[href="audit_trail.html"]').forEach(link => {
     const item = link.closest('li') || link, copy = item.cloneNode(true);
     const a = copy.matches('a') ? copy : copy.querySelector('a');
-    a.href = 'login.html';
     a.removeAttribute('aria-current');
     const plain = [...document.querySelectorAll('a[href="access_roles.html"], a[href="reports.html"]')]
       .find(x => !x.hasAttribute('aria-current') && !!x.closest('li') === !!link.closest('li') && x.className.includes('text-navy-muted') && x.parentElement.parentElement === item.parentElement);
     if (plain) a.className = plain.className;
     const spans = a.querySelectorAll('span');
-    if (spans.length > 1) { spans[0].textContent = 'login'; spans[spans.length - 1].textContent = 'Sign in'; }
-    else a.textContent = 'Sign in';
+    const setLabel = (icon, text) => {
+      if (spans.length > 1) { spans[0].textContent = icon; spans[spans.length - 1].textContent = text; }
+      else a.textContent = text;
+    };
+    if (!signedIn) {
+      a.href = 'login.html';
+      setLabel('login', 'Sign in');
+    } else {
+      a.removeAttribute('href');
+      a.setAttribute('role', 'button');
+      a.setAttribute('tabindex', '0');
+      a.style.cursor = 'pointer';
+      setLabel('logout', 'Sign out');
+      const out = async () => {
+        if (a.dataset.busy) return;
+        a.dataset.busy = '1';
+        setLabel('logout', 'Signing out…');
+        try { if (window.supabase && URL_ && KEY) await supabase.createClient(URL_, KEY).auth.signOut(); } catch (e) {}
+        clearStoredSession();
+        location.replace('login.html');
+      };
+      a.addEventListener('click', e => { e.preventDefault(); out(); });
+      a.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); out(); } });
+    }
     item.after(copy);
   });
+}
+(async () => {
+  let session = null;
+  if (window.supabase && URL_ && KEY) {
+    try { session = (await supabase.createClient(URL_, KEY).auth.getSession()).data.session; } catch (e) {}
+  }
+  sidebarAuth(!!session || storedSession());
   if (!/dashboard|trials|trial_|participants|safety|sae_case|new_sae|ethics|reports|audit_trail|login/.test(location.pathname)) return;
   if (!URL_ || !KEY || !window.supabase) return;
   if (location.pathname.includes('login')) return;
@@ -322,11 +357,78 @@ async function auditPage() {
     }
     return;
   }
+  // A trial detail page (trial_<protocol>.html). It has its own summary, sites and safety
+  // counts, so it must never fall through to the safety queue renderer below.
+  if (/trial_[A-Za-z0-9-]+\.html$/.test(location.pathname)) {
+    const proto = (location.pathname.match(/trial_([A-Za-z0-9-]+)\.html/) || [])[1];
+    const main = document.querySelector('main');
+    const sb = supabase.createClient(URL_, KEY);
+    const [trialRes, partRes, caseRes] = await Promise.all([
+      sb.from('trials').select('*').eq('protocol_id', proto).maybeSingle(),
+      sb.from('participants').select('site').eq('protocol_id', proto),
+      sb.from('sae_cases').select('case_id, closed_at, details')
+    ]);
+    const t = trialRes.data;
+    if (!t || !main) return;
+    const leaf = el => { while (el.firstElementChild) el = el.firstElementChild; return el; };
+    const text = el => (el.textContent || '').trim().toLowerCase();
+    const summary = main.querySelector('section[aria-label="Trial summary"]');
+    const grid = summary && summary.querySelector('.grid');
+    const card = name => {
+      if (!grid) return null;
+      const box = [...grid.children].find(b => b.children[0] && text(b.children[0]) === name);
+      return box ? box.children[box.children.length - 1] : null;
+    };
+    const enrolled = Number(t.enrolled) || 0, target = Number(t.target) || 0;
+    const enr = card('enrolment');
+    if (enr) {
+      const num = enr.querySelector('span');
+      if (num) num.textContent = `${enrolled} of ${target}`;
+      const bar = enr.querySelector('div > div');
+      if (bar) {
+        bar.style.width = (target ? Math.round(100 * enrolled / target) : 0) + '%';
+        bar.style.minWidth = enrolled > 0 ? '10px' : '0';
+      }
+    }
+    const dt = [...main.querySelectorAll('dt')].find(x => text(x) === 'enrolment target');
+    if (dt && dt.nextElementSibling) {
+      const dd = dt.nextElementSibling, num = dd.querySelector('span') || dd;
+      num.textContent = `${target} participants`;
+    }
+    const cases = (caseRes.data || []).filter(c => ((c.details || {}).Protocol || '') === proto);
+    const openCases = cases.filter(c => !c.closed_at).length;
+    const openCell = card('open safety cases');
+    if (openCell) (openCell.querySelector('span') || openCell).textContent = String(openCases);
+    const pv = main.querySelector('section[aria-label="Pharmacovigilance"] p');
+    if (pv) pv.textContent = `${openCases} open safety case${openCases === 1 ? '' : 's'} linked to this protocol.`;
+    const sites = [...new Set((partRes.data || []).map(p => (p.site || '').trim()).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+    const rows = sites.map(s => { const m = /^(\d+)\s*,\s*(.+)$/.exec(s); return m ? [m[1], m[2]] : ['', s]; });
+    if (rows.length) {
+      const tbody = main.querySelector('section[aria-label="Sites"] tbody');
+      if (tbody && tbody.rows.length) {
+        const template = tbody.rows[0].cloneNode(true);
+        tbody.replaceChildren(...rows.map(([code, city]) => {
+          const tr = template.cloneNode(true);
+          leaf(tr.cells[0]).textContent = code;
+          leaf(tr.cells[1]).textContent = city;
+          return tr;
+        }));
+      }
+      const sitesCell = card('sites');
+      if (sitesCell) sitesCell.textContent = rows.map(([code, city]) => code ? `${code} ${city}` : city).join(' · ');
+    }
+    return;
+  }
   const reg = location.pathname.includes('participants') ? 'participants' : /trials(\.html)?$/.test(location.pathname) ? 'trials' : '';
   if (reg) {
     const tbody = document.querySelector('main tbody');
     const { data, error } = await supabase.createClient(URL_, KEY).from(reg).select('*').order('sort');
-    if (error || !data.length) return;
+    const what = reg === 'trials' ? 'trials' : 'participants';
+    if (error || !data.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="padding:24px">${error ? `Could not load ${what}. Refresh to try again.` : `No ${what} to show.`}</td></tr>`;
+      return;
+    }
     const leaf = el => { while (el.firstElementChild) el = el.firstElementChild; return el; };
     const col = reg === 'trials' ? 6 : 4;
     const template = tbody.rows[0].cloneNode(true);
@@ -355,7 +457,7 @@ async function auditPage() {
       return tr;
     }));
     const walk = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
-    while (walk.nextNode()) walk.currentNode.nodeValue = walk.currentNode.nodeValue.replace(/Showing \d+ of \d+ (studies|participants)/, (m, w) => w === 'studies' ? `Showing ${data.length} of ${data.length} studies` : `Showing ${data.length} of 69 participants`);
+    while (walk.nextNode()) walk.currentNode.nodeValue = walk.currentNode.nodeValue.replace(/Showing\s+\S+\s+of\s+\S+\s+(studies|participants)/, (m, w) => `Showing ${data.length} of ${data.length} ${w}`);
     return;
   }
   if (location.pathname.includes('new_sae')) {
@@ -413,6 +515,9 @@ async function auditPage() {
     });
     return;
   }
+  // The safety list is the only page that should get the SAE queue, its filters and the
+  // CDISC export. Any other page that reached this point stops here.
+  if (!/safety(\.html)?$/.test(location.pathname)) return;
   const body = document.querySelector('main tbody');
   const { data, error } = await supabase.createClient(URL_, KEY)
     .from('safety_queue').select('*').order('case_id', { ascending: false });
