@@ -171,7 +171,7 @@ function storedRole() {
 function sidebarAuth(state) {
   const clearStoredSession = () => {
     try {
-      Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k) || k === 'ayp-role').forEach(k => localStorage.removeItem(k));
+      Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k) || k === 'ayp-role' || k === 'ayp-demo').forEach(k => localStorage.removeItem(k));
     } catch (e) {}
   };
   document.querySelectorAll('a[href="audit_trail.html"]').forEach(link => {
@@ -213,6 +213,18 @@ function sidebarAuth(state) {
 // The login page's account panel. Back to dashboard is the primary button and sign out is the
 // plain link underneath it. The heading wording is left exactly as the page writes it.
 function accountPanel() {
+  // Which way this session was opened: a demo role button or the guest button, or the real
+  // sign-in form. The heading says "Viewing as" for the demo paths and "Signed in as" otherwise.
+  const markDemo = on => {
+    try { on ? localStorage.setItem('ayp-demo', '1') : localStorage.removeItem('ayp-demo'); } catch (e) {}
+  };
+  const isDemo = () => { try { return localStorage.getItem('ayp-demo') === '1'; } catch (e) { return false; } };
+  document.addEventListener('click', e => {
+    const btn = e.target && e.target.closest ? e.target.closest('#guest, #tryc, #trypi') : null;
+    if (btn) markDemo(true);
+  }, true);
+  const form = document.getElementById('f');
+  if (form) form.addEventListener('submit', () => markDemo(false), true);
   const me = document.getElementById('me');
   const who = document.getElementById('who');
   const out = document.getElementById('out');
@@ -221,6 +233,14 @@ function accountPanel() {
   const backPara = backLink ? backLink.closest('p') : null;
   const primary = 'margin-top:18px;width:100%;padding:12px;border:0;border-radius:6px;background:#0f2a3d;color:#fff;font:600 15px inherit;cursor:pointer;box-sizing:border-box;display:block;text-align:center;text-decoration:none';
   const plain = 'display:inline-block;margin-top:14px;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;background:none;border:0;padding:0';
+  const wording = () => {
+    const t = who.textContent;
+    if (!/^(Signed in|Viewing) as /.test(t)) return;
+    const next = t.replace(/^(Signed in|Viewing) as /, isDemo() ? 'Viewing as ' : 'Signed in as ');
+    if (next !== t) who.textContent = next;
+  };
+  new MutationObserver(wording).observe(who, { childList: true, characterData: true, subtree: true });
+  wording();
   const apply = () => {
     if (!me.hidden) {
       if (backLink) backLink.setAttribute('style', primary);
