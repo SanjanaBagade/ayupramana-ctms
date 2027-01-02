@@ -299,6 +299,47 @@ function sidebarAuth(signedIn) {
       li.onclick = () => location.href = 'sae_case.html?id=' + encodeURIComponent(c.case_id);
       return li;
     }));
+    // "Participants by site": real counts from the participant registry, every protocol.
+    {
+      const { data: people, error: pErr } = await live.from('participants').select('site');
+      const section = [...document.querySelectorAll('main section')]
+        .find(s => s.querySelector('h2') && /^enrolment,/i.test(s.querySelector('h2').textContent.trim()));
+      if (!pErr && people && people.length && section) {
+        const counts = {};
+        people.forEach(p => { const site = (p.site || '').trim(); if (site) counts[site] = (counts[site] || 0) + 1; });
+        const rows = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+        const total = people.length;
+        const max = rows.reduce((m, r) => Math.max(m, r[1]), 0);
+        const label = site => site.replace(/\s*,\s*/, ' ');
+        const grids = section.querySelectorAll('.grid');
+        const bars = grids[0], axis = grids[1];
+        if (bars && axis && rows.length) {
+          section.querySelector('h2').textContent = 'Participants by site';
+          const sub = section.querySelector('header p');
+          if (sub) sub.textContent = `All active protocols · ${total} participants`;
+          const badge = section.querySelector('header > span span');
+          if (badge) badge.textContent = 'All sites';
+          const barTemplate = bars.children[0], axisTemplate = axis.children[0];
+          const repeat = `repeat(${rows.length}, minmax(0, 1fr))`;
+          if (rows.length !== 4) { bars.style.gridTemplateColumns = repeat; axis.style.gridTemplateColumns = repeat; }
+          bars.replaceChildren(...rows.map(([site, n]) => {
+            const col = barTemplate.cloneNode(true);
+            const tip = col.children[0], num = col.children[1], bar = col.children[2];
+            const name = label(site);
+            tip.textContent = `${n} participant${n === 1 ? '' : 's'}`;
+            num.textContent = n;
+            bar.style.height = Math.max(4, Math.round(90 * n / max)) + '%';
+            bar.setAttribute('aria-label', `${name}: ${n} participant${n === 1 ? '' : 's'}`);
+            return col;
+          }));
+          axis.replaceChildren(...rows.map(([site]) => {
+            const el = axisTemplate.cloneNode(true);
+            el.textContent = label(site);
+            return el;
+          }));
+        }
+      }
+    }
     return;
   }
   const page = location.pathname.includes('ethics') ? 'ethics' : location.pathname.includes('reports') ? 'reports' : '';
