@@ -139,7 +139,7 @@ async function auditPage() {
   if (id) query = query.eq('case_id', id);
   let { data, error } = await query;
   if (error) return message('Could not load the audit trail: ' + error.message);
-  if (id && data.some(e => e.new_row && e.new_row.sample)) data = data.filter(e => e.user_name !== 'Baseline restore').reverse();
+  if (id && data.some(e => e.new_row && e.new_row.sample)) data = data.filter(e => e.user_name !== 'Baseline restore');
   if (!data.length) return message('No entries to show. Your account needs a role to read the log.');
   const rows = data.flatMap(e => auditLines(e).map(l => [
     when(e.at), e.case_id, e.user_name || (e.user_id ? 'User ' + e.user_id.slice(0, 8) : 'SQL Editor'),
@@ -321,6 +321,10 @@ function accountPanel() {
   }
   if (location.pathname.includes('dashboard')) {
     const live = supabase.createClient(URL_, KEY);
+    // Read the KPI cards and the deadlines list before the "Your tasks" card is inserted above
+    // them, so this code always fills the section that actually holds them.
+    const cards = [...document.querySelectorAll('main section:first-of-type article')];
+    const list = [...document.querySelectorAll('main h2')].find(h => h.textContent.includes('deadlines')).closest('section').querySelector('ul');
     let timer;
     live.channel('sae-live').on('postgres_changes', { event:'*', schema:'public', table:'sae_cases' }, () => {
       clearTimeout(timer); timer = setTimeout(() => location.reload(), 800);
@@ -352,8 +356,6 @@ function accountPanel() {
       document.querySelector('main section').before(box);
     })();
     const { data, error } = await supabase.createClient(URL_, KEY).from('safety_queue').select('*');
-    const cards = [...document.querySelectorAll('main section:first-of-type article')];
-    const list = [...document.querySelectorAll('main h2')].find(h => h.textContent.includes('deadlines')).closest('section').querySelector('ul');
     if (error) { cards.forEach(a => a.children[1].textContent = '–'); list.innerHTML = '<li>Could not load cases. Refresh to try again.</li>'; return; }
     const now = new Date(), tz = 'Asia/Kolkata';
     const today = now.toLocaleDateString('en-CA', { timeZone: tz });
