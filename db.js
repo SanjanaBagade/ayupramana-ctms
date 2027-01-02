@@ -210,6 +210,31 @@ function sidebarAuth(state) {
     item.after(copy);
   });
 }
+// The login page's account panel. Back to dashboard is the primary button and sign out is the
+// plain link underneath it. The heading wording is left exactly as the page writes it.
+function accountPanel() {
+  const me = document.getElementById('me');
+  const who = document.getElementById('who');
+  const out = document.getElementById('out');
+  if (!me || !who || !out) return;
+  const backLink = [...document.querySelectorAll('a[href="dashboard.html"]')].pop();
+  const backPara = backLink ? backLink.closest('p') : null;
+  const primary = 'margin-top:18px;width:100%;padding:12px;border:0;border-radius:6px;background:#0f2a3d;color:#fff;font:600 15px inherit;cursor:pointer;box-sizing:border-box;display:block;text-align:center;text-decoration:none';
+  const plain = 'display:inline-block;margin-top:14px;color:inherit;text-decoration:underline;cursor:pointer;font:inherit;background:none;border:0;padding:0';
+  const apply = () => {
+    if (!me.hidden) {
+      if (backLink) backLink.setAttribute('style', primary);
+      out.setAttribute('style', plain);
+      if (backPara && out.previousElementSibling !== backPara) backPara.after(out);
+    } else {
+      if (backLink) backLink.removeAttribute('style');
+      out.removeAttribute('style');
+      if (out.parentElement !== me) me.append(out);
+    }
+  };
+  apply();
+  new MutationObserver(apply).observe(me, { attributes: true, attributeFilter: ['hidden'] });
+}
 (async () => {
   let session = null;
   if (window.supabase && URL_ && KEY) {
@@ -227,8 +252,11 @@ function sidebarAuth(state) {
     }
   } else if (storedSession()) {
     state = storedRole() === 'guest' ? 'demo' : 'user';
+  } else {
+    try { localStorage.removeItem('ayp-role'); } catch (e) {}
   }
   sidebarAuth(state);
+  accountPanel();
   if (!/dashboard|trials|trial_|participants|safety|sae_case|new_sae|ethics|reports|audit_trail|login/.test(location.pathname)) return;
   if (!URL_ || !KEY || !window.supabase) return;
   if (location.pathname.includes('login')) return;
