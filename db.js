@@ -157,14 +157,22 @@ async function auditPage() {
   stats[2].textContent = rows.length;
   subtitle.textContent = `${id || 'All cases'} · append-only record · ${rows.length} entries`;
 }
-// The sidebar's account item. It shows "Sign in" only when there is no session, and a
-// working "Sign out" when there is one. Copied from an existing nav item so it looks the same.
+// The sidebar's account item. It reads the real state of the session:
+//   'none'  no session at all                  -> "Sign in" (a link to the login page)
+//   'demo'  an anonymous or demo-guest session -> "Sign in" (clicking ends the demo session)
+//   'user'  a session with a real profile role -> "Sign out"
+// Copied from an existing nav item so it looks the same.
 function storedSession() {
   try { return Object.keys(localStorage).some(k => /^sb-.*-auth-token/.test(k) && !!localStorage.getItem(k)); } catch (e) { return false; }
 }
-function sidebarAuth(signedIn) {
+function storedRole() {
+  try { return localStorage.getItem('ayp-role') || ''; } catch (e) { return ''; }
+}
+function sidebarAuth(state) {
   const clearStoredSession = () => {
-    try { Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k)).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    try {
+      Object.keys(localStorage).filter(k => /^sb-.*-auth-token/.test(k) || k === 'ayp-role').forEach(k => localStorage.removeItem(k));
+    } catch (e) {}
   };
   document.querySelectorAll('a[href="audit_trail.html"]').forEach(link => {
     const item = link.closest('li') || link, copy = item.cloneNode(true);
@@ -178,19 +186,20 @@ function sidebarAuth(signedIn) {
       if (spans.length > 1) { spans[0].textContent = icon; spans[spans.length - 1].textContent = text; }
       else a.textContent = text;
     };
-    if (!signedIn) {
+    if (state === 'none') {
       a.href = 'login.html';
       setLabel('login', 'Sign in');
     } else {
+      const realUser = state === 'user';
       a.removeAttribute('href');
       a.setAttribute('role', 'button');
       a.setAttribute('tabindex', '0');
       a.style.cursor = 'pointer';
-      setLabel('logout', 'Sign out');
+      setLabel(realUser ? 'logout' : 'login', realUser ? 'Sign out' : 'Sign in');
       const out = async () => {
         if (a.dataset.busy) return;
         a.dataset.busy = '1';
-        setLabel('logout', 'Signing out…');
+        setLabel(realUser ? 'logout' : 'login', 'Signing out…');
         try { if (window.supabase && URL_ && KEY) await supabase.createClient(URL_, KEY).auth.signOut(); } catch (e) {}
         clearStoredSession();
         location.replace('login.html');
@@ -206,7 +215,20 @@ function sidebarAuth(signedIn) {
   if (window.supabase && URL_ && KEY) {
     try { session = (await supabase.createClient(URL_, KEY).auth.getSession()).data.session; } catch (e) {}
   }
-  sidebarAuth(!!session || storedSession());
+  let state = 'none';
+  if (session) {
+    state = 'user';
+    if (session.user && session.user.is_anonymous) state = 'demo';
+    else {
+      try {
+        const { data: me } = await supabase.createClient(URL_, KEY).from('profiles').select('role').eq('id', session.user.id).maybeSingle();
+        if (me && me.role === 'guest') state = 'demo';
+      } catch (e) {}
+    }
+  } else if (storedSession()) {
+    state = storedRole() === 'guest' ? 'demo' : 'user';
+  }
+  sidebarAuth(state);
   if (!/dashboard|trials|trial_|participants|safety|sae_case|new_sae|ethics|reports|audit_trail|login/.test(location.pathname)) return;
   if (!URL_ || !KEY || !window.supabase) return;
   if (location.pathname.includes('login')) return;
@@ -215,6 +237,7 @@ function sidebarAuth(signedIn) {
   if (!auth.session) return location.replace('login.html');
   const gate = supabase.createClient(URL_, KEY);
   const { data: who } = await gate.from('profiles').select('role').eq('id', auth.session.user.id).maybeSingle();
+  try { localStorage.setItem('ayp-role', (who && who.role) || ''); } catch (e) {}
   if (who && who.role === 'ec' && /participants|trials|trial_|dashboard|audit|new_sae/.test(location.pathname)) return location.replace('ethics.html');
   document.documentElement.style.visibility = '';
   const id = new URLSearchParams(location.search).get('id');
