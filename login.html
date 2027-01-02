@@ -68,7 +68,7 @@ $('guest').onclick = async () => {
 $('tryc').onclick = async () => {
   $('msg').textContent = 'Signing in…';
   // Public on purpose: a demo account on fictional data. It can create cases, not edit them.
-  const { error } = await sb.auth.signInWithPassword({ email: 'coordinator.demo@ayupramana.demo', password: 'try-coordinator-2026' });
+  const { error } = await sb.auth.signInWithPassword({ email: 'coordinator@ayupramana.demo', password: 'try-coordinator-2026' });
   if (error) $('msg').textContent = 'Demo sign-in is not available: ' + error.message;
   else location.href = 'new_sae.html';
 };
