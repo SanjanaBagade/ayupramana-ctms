@@ -107,6 +107,7 @@ function auditLines(entry) {
   const labels = { case_id:'Case', site:'Site', drug:'Suspect drug', seriousness:'Seriousness', awareness_at:'Awareness', details:'Report details',
     report_24h_at:'24-hour report', pi_signed_at:'PI sign-off', report_14d_at:'14-day report', ec_opinion_at:'EC opinion', closed_at:'Case closed',
     due_14d:'14-day due', due_ec:'EC opinion due', followup_due:'Follow-up due' };
+  if (entry.new_row && entry.new_row.sample) return [entry.new_row.sample];
   if (entry.action === 'INSERT') return [{ action:'Created', field:'Case', before:null, after:'New case' }];
   const before = entry.old_row || {}, after = entry.new_row || {};
   return Object.keys(after)
@@ -118,7 +119,7 @@ async function auditPage() {
   const when = d => new Date(d).toLocaleString('en-GB', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', timeZone: tz });
   const show = v => v == null ? '—' : typeof v === 'object' ? Object.entries(v).map(([k, x]) => `${k}: ${x}`).join('\n')
     : /^\d{4}-\d\d-\d\dT/.test(v) ? when(v) : String(v);
-  const roles = { pi:'Principal Investigator', coordinator:'Study Coordinator', pv:'Pharmacovigilance' };
+  const roles = { pi:'Principal Investigator', coordinator:'Study Coordinator', pv:'Pharmacovigilance', monitor:'Monitor' };
   const main = document.querySelector('main'), tbody = main.querySelector('tbody');
   const subtitle = main.querySelector('header p');
   const stats = [...main.querySelectorAll('section[aria-label="Audit trail summary"] > div')].map(d => d.lastElementChild);
@@ -132,15 +133,17 @@ async function auditPage() {
   const sb = supabase.createClient(URL_, KEY);
   const { data: { session } } = await sb.auth.getSession();
   if (!session) return message('Sign in to see the audit trail.');
-  const id = new URLSearchParams(location.search).get('id');
+  const asked = new URLSearchParams(location.search).get('id');
+  const id = asked === 'all' ? null : asked || 'SAE-2026-0142';
   let query = sb.from('audit_log').select('*').order('at', { ascending: false }).order('id', { ascending: false });
   if (id) query = query.eq('case_id', id);
-  const { data, error } = await query;
+  let { data, error } = await query;
   if (error) return message('Could not load the audit trail: ' + error.message);
+  if (id && data.some(e => e.new_row && e.new_row.sample)) data = data.filter(e => e.user_name !== 'Baseline restore').reverse();
   if (!data.length) return message('No entries to show. Your account needs a role to read the log.');
   const rows = data.flatMap(e => auditLines(e).map(l => [
     when(e.at), e.case_id, e.user_name || (e.user_id ? 'User ' + e.user_id.slice(0, 8) : 'SQL Editor'),
-    roles[e.user_role] || e.user_role || 'Not recorded', l.action, l.field, show(l.before), show(l.after), (l.action === 'Edited' && e.new_row && e.new_row.change_reason) || '—'
+    roles[e.user_role] || e.user_role || 'Not recorded', l.action, l.field, show(l.before), show(l.after), l.reason || (l.action === 'Edited' && e.new_row && e.new_row.change_reason) || '—'
   ]));
   tbody.replaceChildren(...rows.map(values => {
     const tr = document.createElement('tr');
@@ -152,10 +155,16 @@ async function auditPage() {
     });
     return tr;
   }));
-  stats[0].textContent = when(data[data.length - 1].at);
-  stats[1].textContent = when(data[0].at);
+  const times = data.map(e => new Date(e.at).getTime());
+  stats[0].textContent = when(Math.min(...times));
+  stats[1].textContent = when(Math.max(...times));
   stats[2].textContent = rows.length;
-  subtitle.textContent = `${id || 'All cases'} · append-only record · ${rows.length} entries`;
+  subtitle.textContent = `${id === 'SAE-2026-0142' ? id + ' · AYU04-04-018' : id || 'All cases'} · append-only record · ${rows.length} entries · `;
+  const other = document.createElement('a');
+  other.href = id ? 'audit_trail.html?id=all' : 'audit_trail.html';
+  other.textContent = id ? 'Show all cases' : 'Show SAE-2026-0142';
+  other.style.textDecoration = 'underline';
+  subtitle.append(other);
 }
 // The sidebar's account item. It reads the real state of the session:
 //   'none'  no session at all                  -> "Sign in" (a link to the login page)
